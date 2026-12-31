@@ -184,6 +184,7 @@ async function bootstrap() {
   const slotRampWalk = createSlot(experience, 'slot-ramp-walk');
   const slotTrophyShelf = createSlot(experience, 'slot-trophy-shelf');
   const slotMemoryBubbles = createSlot(experience, 'slot-memory-bubbles');
+  const slotCandleWish = createSlot(experience, 'slot-candle-wish');
   const slotRangoli = createSlot(experience, 'slot-rangoli');
   const slotCassette = createSlot(experience, 'slot-cassette');
   const slotOracle = createSlot(experience, 'slot-oracle');
@@ -202,6 +203,7 @@ async function bootstrap() {
   let rampWalkMod = null;
   let trophyShelfMod = null;
   let memoryBubblesMod = null;
+  let candleWishMod = null;
   let rangoliMod = null;
   let cassetteMod = null;
   let oracleMod = null;
@@ -267,6 +269,15 @@ async function bootstrap() {
       );
     }
 
+    if (config.sections.candleWish !== false) {
+      tasks.push(
+        import('./sections/candleWish.js').then(({ createCandleWishSection }) => {
+          candleWishMod = createCandleWishSection();
+          candleWishMod.mount(slotCandleWish, { config, audio, toast });
+        })
+      );
+    }
+
     if (config.sections.rangoli !== false) {
       tasks.push(
         import('./sections/rangoliCanvas.js').then(({ createRangoliSection }) => {
@@ -316,6 +327,7 @@ async function bootstrap() {
       },
       config.sections.trophyShelf !== false && { sectionId: 'screen-trophy-shelf', label: config.nav.trophyShelf },
       config.sections.memoryBubbles !== false && { sectionId: 'screen-memory-bubbles', label: config.nav.memoryBubbles },
+      config.sections.candleWish !== false && { sectionId: 'screen-candle-wish', label: config.nav.candleWish },
       config.sections.rangoli !== false && { sectionId: 'screen-rangoli', label: config.nav.rangoli },
       config.sections.cassette !== false && { sectionId: 'screen-cassette', label: config.nav.cassette },
       config.sections.oracle !== false && { sectionId: 'screen-oracle', label: config.nav.oracle },
@@ -406,6 +418,7 @@ async function bootstrap() {
     }
     trophyShelfMod?.show();
     memoryBubblesMod?.show();
+    candleWishMod?.show();
     rangoliMod?.show();
     cassetteMod?.show();
     oracleMod?.show();
@@ -437,6 +450,7 @@ async function bootstrap() {
     fallbackMemories.hide();
     trophyShelfMod?.hide();
     memoryBubblesMod?.hide();
+    candleWishMod?.hide();
     rangoliMod?.hide();
     cassetteMod?.hide();
     oracleMod?.hide();

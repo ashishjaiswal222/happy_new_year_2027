@@ -91,6 +91,10 @@ export const config = {
     trophyShelf: 'Trophies',
     memoryBubbles: 'Bubbles',
     rangoli: 'Rangoli',
+    candleWish: 'Candle Wish',
+    openWhen: 'Open When…',
+    storyQuiz: 'Story Quiz',
+    designStudio: 'Design Studio',
     cassette: 'Cassette',
     oracle: 'Oracle',
     wishJar: 'Wish Jar',
@@ -542,6 +546,24 @@ export const config = {
           'You never have to rush every bloom. Guard your quiet evenings, hydrate, stretch, smile at yourself in the mirror, and rest without guilt.',
       },
     ],
+  },
+
+  // BONUS 2 — Christmas Candle Wish (blow via mic locally or tap flame; never records/uploads)
+  candleWish: {
+    eyebrow: 'Make a Warm Wish',
+    heading: 'The Little Candle House',
+    subtext: 'Blow gently into your microphone (nothing is recorded or uploaded) or tap the flame to make your wish.',
+    photo: 'photos/christmas-candle.webp',
+    blowButton: 'Enable Mic & Blow',
+    listeningLabel: 'Listening… blow softly toward your mic 💨',
+    tapButton: 'Tap to Blow Out',
+    relightButton: 'Relight Candle',
+    micDeniedNote: 'Mic unavailable — just tap the flame to blow it out ✨',
+    wishKicker: 'Wish Carried by the Smoke',
+    wishTitle: 'May Our Little House Always Stay Warm',
+    wishBody:
+      'Kittu, my wish for 2027 is simple: may every room you walk into feel this cozy, every dream you whisper find its light, and may we keep building something gentle and warm together.',
+    wishSignOff: 'Always, Sinu',
   },
 
   // BONUS 1 — Voice Note ("Hear me" button in Finale; auto-hides if file missing)
