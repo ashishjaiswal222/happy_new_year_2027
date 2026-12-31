@@ -1,0 +1,26 @@
+{
+  "name": "happynewyear-2027-gift",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Reusable interactive animated 3D Happy New Year 2027 gift website (Phase 1).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/noto-sans-devanagari": "5.3.2",
+    "fireworks-js": "2.10.8",
+    "gsap": "3.15.1",
+    "html-to-image": "1.11.13",
+    "jspdf": "4.2.1",
+    "three": "0.187.0",
+    "tone": "15.1.22"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

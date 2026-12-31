@@ -1,0 +1,35 @@
+/* Design tokens — values dynamically synced with src/config.js -> theme */
+:root {
+  --bg-midnight: #0b1020;
+  --bg-surface: #131a30;
+  --bg-card: #f8f2e8;
+  --aqua-splash: #8ED3D0;
+  --blush-pink: #f3b8c8;
+  --champagne-gold: #e6c889;
+  --ink-light: #f6f2eb;
+  --ink-muted: #c5cbd9;
+  --ink-dark: #231f2e;
+  --wax-crimson: #9c2c44;
+
+  --font-serif: 'Cormorant Garamond', 'Noto Sans Devanagari', Georgia, serif;
+  --font-script: 'Caveat', 'Noto Sans Devanagari', cursive;
+  --font-sans: 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 18px 46px rgba(4, 7, 18, 0.45);
+  --shadow-paper: 0 20px 44px rgba(2, 5, 16, 0.55), 0 4px 12px rgba(2, 5, 16, 0.35);
+  --shadow-glow-aqua: 0 0 36px rgba(142, 211, 208, 0.28);
+  --shadow-glow-gold: 0 0 32px rgba(230, 200, 137, 0.28);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
