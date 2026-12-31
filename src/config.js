@@ -712,12 +712,12 @@ export const config = {
     wishSignOff: 'Always, Sinu',
   },
 
-  // BONUS 1 — Voice Note ("Hear me" button in Finale; auto-hides if file missing)
+  // BONUS 1 — Read Aloud (built-in browser Text-to-Speech, no MP3 file needed)
   voiceNote: {
-    file: 'audio/voice.mp3',
-    label: 'Hear me',
-    playingLabel: 'Pause voice note',
-    hint: 'Music gently lowers while my voice plays',
+    mode: 'tts',
+    label: 'Listen to My Letter',
+    playingLabel: 'Stop Reading',
+    hint: 'Reads your letter aloud while gently lowering the music',
   },
 
   // Screen 7 — Final Letter

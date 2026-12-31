@@ -18,16 +18,16 @@ export function applyPersonal(c) {
     tapeColor: tape[i % 3], placeholderNote: note, placeholderEmoji: '✨',
   }));
 
-  const t = (id, title, subtitle, color, story, photo) => ({ id, year: '2026', title, subtitle, color, story, photo });
+  const t = (id, title, subtitle, color, story) => ({ id, year: '2026', title, subtitle, color, story, photo: '' });
   c.trophyShelf.trophies = [
-    t('trophy-khwaish', 'Crowned at Khwaish 2026', 'Queen of the Day', '#e6c889',
-      'White saree, silver crown, golden trophy. You did not just take part, you owned that stage. I still smile at this picture.', p('khwaish-crown')),
-    t('trophy-fashion', 'College Fashion Show, 1st place', 'Runway Icon', '#f3b8c8',
-      'You told me you came first, so simply. I heard the whole story in it: the nerves, the walk, the applause.', p('festive-lights')),
+    t('trophy-khwaish', 'Crowned at Khwaish 2026', 'Stage Showstopper', '#e6c889',
+      'White saree, silver crown, golden trophy. You did not just take part, you owned that stage. I still smile every time I think of how proud you looked.'),
+    t('trophy-fashion', 'College Fashion Show, 1st Place', 'First Aaye Thi', '#f3b8c8',
+      'You mentioned it so simply — "Fashion show kiya tha college mai, first aaye thi" — and I heard the whole story inside it: the rehearsals, the walk, and the applause.'),
     t('trophy-freshers', 'Freshers & Mr and Mrs', 'Born Showstopper', '#8ED3D0',
-      'From your very first stage, people noticed. Winning looks natural on you because you put your heart in.', p('bouquet')),
-    t('trophy-rangoli', 'Rangoli Artist', 'Magic in Her Fingers', '#f5cb7f',
-      'Pinches of colour, endless patience, and suddenly the floor is alive. This one is all you.', p('rangoli')),
+      'Winning Freshers and Mr & Mrs on the ramp walk right from your early college days — grace and confidence just come naturally when you put your heart into it.'),
+    t('trophy-rangoli', 'Rangoli & Doodle Artist', 'Magic in Her Fingers', '#f5cb7f',
+      'Rangoli, doodles, art, and endless patience — pinches of colour and suddenly the whole floor is alive and smiling back.'),
   ];
 
   const b = (i, group, title, note, photo, color) => ({ id: `bubble-${i}`, group, title, note, photo: p(photo), color });

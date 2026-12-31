@@ -3,8 +3,11 @@ import { escapeHtml, prefersReducedMotion } from '../utils/device.js';
 
 /**
  * Screen 1 — Luxury 3D Envelope with wax seal.
- * Opens smoothly, spawns golden sparkles, reveals the FULL letter clearly,
- * and WAITS for the user to tap "Step into 2027 →" so she never gets rushed!
+ * Flow:
+ *  1) Closed 3D envelope with embossed wax seal.
+ *  2) Tap breaks seal with gold sparkles & harp chime.
+ *  3) Smoothly transitions to a completely UNOBSTRUCTED opened letter card
+ *     plus a clearly clickable "Step into 2027 →" button directly below it.
  */
 export function createEnvelopeSection() {
   let root = null;
@@ -64,20 +67,13 @@ export function createEnvelopeSection() {
           <h1 class="envelope-hero-title">${escapeHtml(c.heading || c.sealText)}</h1>
         </div>
 
+        <!-- Closed 3D envelope -->
         <div class="envelope-stage" id="envelope-stage">
           <button type="button" class="envelope-wrap" id="envelope-trigger" aria-label="${escapeHtml(c.sealText)} — ${escapeHtml(c.ctaTap)}">
             <div class="envelope-body">
               <div class="envelope-back">
                 <div class="envelope-liner"></div>
               </div>
-
-              <div class="envelope-letter" id="envelope-letter-card" aria-hidden="true">
-                <span class="envelope-letter-ornament">✦</span>
-                <p class="envelope-letter-title">${escapeHtml(c.letterPreviewTitle)}</p>
-                <p class="envelope-letter-copy">${escapeHtml(c.letterPreviewBody)}</p>
-                <p class="envelope-letter-sign">${escapeHtml(c.letterSignOff || '')}</p>
-              </div>
-
               <div class="envelope-front"></div>
               <div class="envelope-bottom"></div>
               <div class="envelope-front-meta">
@@ -96,46 +92,52 @@ export function createEnvelopeSection() {
           </button>
 
           <p class="envelope-hint" id="envelope-status">${escapeHtml(c.ctaTap)}</p>
-          <button type="button" class="btn btn-primary envelope-continue-btn" id="envelope-continue-btn" hidden>
+          <p class="envelope-sound-note" id="envelope-sound-note">${escapeHtml(c.soundHint)}</p>
+        </div>
+
+        <!-- Unobstructed revealed letter panel (zero overlap with CTA button!) -->
+        <div class="envelope-revealed" id="envelope-revealed" hidden>
+          <article class="envelope-opened-card">
+            <span class="envelope-letter-ornament">✦</span>
+            <p class="envelope-letter-title">${escapeHtml(c.letterPreviewTitle)}</p>
+            <p class="envelope-letter-copy">${escapeHtml(c.letterPreviewBody)}</p>
+            <p class="envelope-letter-sign">${escapeHtml(c.letterSignOff || '')}</p>
+          </article>
+
+          <button type="button" class="btn btn-primary envelope-continue-btn" id="envelope-continue-btn">
             ${escapeHtml(c.ctaContinue || 'Step into 2027 →')}
           </button>
-          <p class="envelope-sound-note" id="envelope-sound-note">${escapeHtml(c.soundHint)}</p>
         </div>
       </div>
     `;
 
     container.appendChild(root);
 
-    const trigger = root.querySelector('#envelope-trigger');
     const stage = root.querySelector('#envelope-stage');
+    const trigger = root.querySelector('#envelope-trigger');
     const sealEl = root.querySelector('#envelope-seal');
     const statusEl = root.querySelector('#envelope-status');
+    const revealedEl = root.querySelector('#envelope-revealed');
     const continueBtn = root.querySelector('#envelope-continue-btn');
-    const soundNote = root.querySelector('#envelope-sound-note');
-    const letterCard = root.querySelector('#envelope-letter-card');
 
     trigger.addEventListener('click', async () => {
       if (opened) return;
       opened = true;
 
       trigger.classList.add('is-opening');
-      stage.classList.add('is-opened');
-      letterCard.setAttribute('aria-hidden', 'false');
       statusEl.textContent = c.ctaOpening;
       burstGoldSparkles(sealEl);
 
-      // Unlock & launch rich upgraded music + wax snap + harp cascade
       await audio.start();
       audio.sfx.waxSealBreak();
-      setTimeout(() => audio.sfx.envelopeOpen(), 240);
+      setTimeout(() => audio.sfx.envelopeOpen(), 220);
 
-      // Wait so letter finishes rising, then reveal explicit "Step into 2027 →" button!
+      // Swap smoothly to clean unobstructed letter card + clickable button
       setTimeout(() => {
-        statusEl.hidden = true;
-        soundNote.hidden = true;
-        continueBtn.hidden = false;
+        stage.hidden = true;
+        revealedEl.hidden = false;
         continueBtn.focus({ preventScroll: true });
-      }, 1150);
+      }, 820);
     });
 
     continueBtn.addEventListener('click', () => {
@@ -148,22 +150,15 @@ export function createEnvelopeSection() {
   function reset() {
     opened = false;
     if (!root) return;
-    const trigger = root.querySelector('#envelope-trigger');
     const stage = root.querySelector('#envelope-stage');
+    const trigger = root.querySelector('#envelope-trigger');
     const statusEl = root.querySelector('#envelope-status');
-    const continueBtn = root.querySelector('#envelope-continue-btn');
-    const soundNote = root.querySelector('#envelope-sound-note');
-    const letterCard = root.querySelector('#envelope-letter-card');
+    const revealedEl = root.querySelector('#envelope-revealed');
 
+    stage.hidden = false;
+    revealedEl.hidden = true;
     trigger?.classList.remove('is-opening');
-    stage?.classList.remove('is-opened');
-    letterCard?.setAttribute('aria-hidden', 'true');
-    if (continueBtn) continueBtn.hidden = true;
-    if (soundNote) soundNote.hidden = false;
-    if (statusEl) {
-      statusEl.hidden = false;
-      if (root.dataset.ctaTap) statusEl.textContent = root.dataset.ctaTap;
-    }
+    if (statusEl && root.dataset.ctaTap) statusEl.textContent = root.dataset.ctaTap;
   }
 
   function show() {

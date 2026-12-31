@@ -1,5 +1,4 @@
 import { createRangoliDividerSvg, createRangoliSvg } from '../components/rangoliSvg.js';
-import { assetUrl } from '../utils/assets.js';
 import { escapeHtml, prefersReducedMotion } from '../utils/device.js';
 
 /**
@@ -245,17 +244,17 @@ export function createFinalLetterSection() {
       onReplay?.();
     });
 
-    // Optional Voice Note ("Hear me") — auto-hides if public/audio/voice.mp3 is missing
+    // Built-in Text-to-Speech ("Listen to My Letter") — reads the letter aloud warmly with music ducking!
     const voiceWrap = root.querySelector('#voice-note-wrap');
     const voiceBtn = root.querySelector('#voice-note-btn');
     const voiceLabel = root.querySelector('#voice-note-label');
-    let voiceAudio = null;
     let voicePlaying = false;
 
     function stopVoiceNote() {
-      if (voiceAudio) {
-        voiceAudio.pause();
-        voiceAudio.currentTime = 0;
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        // Ignore browser speech cancel quirks
       }
       voicePlaying = false;
       audio.setDucking(false);
@@ -264,48 +263,45 @@ export function createFinalLetterSection() {
       if (voiceLabel && config.voiceNote?.label) voiceLabel.textContent = config.voiceNote.label;
     }
 
-    if (config.sections.voiceNote !== false && config.voiceNote?.file && voiceWrap && voiceBtn) {
-      const voiceSrc = assetUrl(config.voiceNote.file);
-      fetch(voiceSrc, { method: 'HEAD' })
-        .then((res) => {
-          const ct = res.headers.get('content-type') || '';
-          if (!res.ok || ct.includes('text/html')) return;
-          voiceAudio = new Audio(voiceSrc);
-          voiceAudio.preload = 'metadata';
-          voiceWrap.hidden = false;
+    function pickBestVoice() {
+      const voices = window.speechSynthesis?.getVoices?.() || [];
+      return (
+        voices.find((v) => /en-IN/i.test(v.lang)) ||
+        voices.find((v) => /Google UK English|Samantha|Zira|Karen|Moira|Natural/i.test(v.name) && /^en/i.test(v.lang)) ||
+        voices.find((v) => /^en/i.test(v.lang)) ||
+        voices[0] ||
+        null
+      );
+    }
 
-          voiceAudio.addEventListener('ended', () => stopVoiceNote());
-          voiceAudio.addEventListener('error', () => {
-            stopVoiceNote();
-            voiceWrap.hidden = true;
-          });
+    if (config.sections.voiceNote !== false && 'speechSynthesis' in window && voiceWrap && voiceBtn) {
+      voiceWrap.hidden = false;
 
-          voiceBtn.addEventListener('click', async () => {
-            if (!voiceAudio) return;
-            if (voicePlaying) {
-              voiceAudio.pause();
-              voicePlaying = false;
-              audio.setDucking(false);
-              voiceBtn.classList.remove('is-playing');
-              voiceBtn.setAttribute('aria-pressed', 'false');
-              voiceLabel.textContent = config.voiceNote.label;
-            } else {
-              audio.setDucking(true);
-              try {
-                await voiceAudio.play();
-                voicePlaying = true;
-                voiceBtn.classList.add('is-playing');
-                voiceBtn.setAttribute('aria-pressed', 'true');
-                voiceLabel.textContent = config.voiceNote.playingLabel;
-              } catch {
-                audio.setDucking(false);
-              }
-            }
-          });
-        })
-        .catch(() => {
-          // File missing or blocked — keep button cleanly hidden
-        });
+      voiceBtn.addEventListener('click', () => {
+        if (voicePlaying) {
+          stopVoiceNote();
+          return;
+        }
+        const fullText = [c.salutation, ...c.paragraphs, c.closing, c.signature.replace('\n', ' ')].join('. ');
+        const utter = new SpeechSynthesisUtterance(fullText);
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        const chosen = pickBestVoice();
+        if (chosen) utter.voice = chosen;
+
+        utter.onstart = () => {
+          voicePlaying = true;
+          audio.setDucking(true);
+          voiceBtn.classList.add('is-playing');
+          voiceBtn.setAttribute('aria-pressed', 'true');
+          voiceLabel.textContent = config.voiceNote.playingLabel;
+        };
+        utter.onend = () => stopVoiceNote();
+        utter.onerror = () => stopVoiceNote();
+
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      });
     }
 
     io = new IntersectionObserver(
@@ -321,6 +317,7 @@ export function createFinalLetterSection() {
     io.observe(root);
 
     root._resetFinale = () => {
+      stopVoiceNote();
       if (typingTimer) clearInterval(typingTimer);
       if (fireworksRaf) cancelAnimationFrame(fireworksRaf);
       typingTimer = 0;
