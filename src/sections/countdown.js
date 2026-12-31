@@ -88,6 +88,8 @@ export function createCountdownSection() {
     root.hidden = false;
     const badge = root.querySelector('#preview-badge');
     if (badge) badge.hidden = !isPreview;
+    const skipBtn = root.querySelector('#countdown-skip-btn');
+    if (skipBtn) skipBtn.hidden = !isPreview;
     const burst = root.querySelector('#countdown-burst');
     if (burst) burst.textContent = '';
 

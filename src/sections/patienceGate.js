@@ -99,6 +99,13 @@ export function createPatienceGateSection() {
 
     tick();
     timerId = window.setInterval(tick, 250);
+
+    // Also re-check immediately whenever she switches back to the tab on her phone!
+    const onVis = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    root._cleanupVis = () => document.removeEventListener('visibilitychange', onVis);
   }
 
   function stop() {
@@ -106,6 +113,7 @@ export function createPatienceGateSection() {
       clearInterval(timerId);
       timerId = 0;
     }
+    root?._cleanupVis?.();
   }
 
   function destroy() {

@@ -539,73 +539,92 @@ async function bootstrap() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Mount core Phase 1 sections immediately
-  if (config.sections.envelope !== false) {
-    envelope.mount(slotEnvelope, {
-      config,
-      audio,
-      onOpened: startCountdownOrCelebrate,
-    });
-    const el = document.getElementById('screen-envelope');
-    if (el) el.dataset.ctaTap = config.envelope.ctaTap;
-  }
+  // Mount core Phase 1 sections ONLY when unlocked (zero DOM leakage before 11:55 PM IST!)
+  let appMounted = false;
+  function mountAndEnterApp() {
+    if (appMounted) {
+      if (config.sections.envelope !== false) {
+        envelope.show();
+      } else {
+        startCountdownOrCelebrate();
+      }
+      return;
+    }
+    appMounted = true;
 
-  if (config.sections.countdown !== false) {
-    countdown.mount(slotCountdown, {
-      config,
-      audio,
-      onComplete: revealMainExperience,
-    });
-  }
+    if (config.sections.envelope !== false) {
+      envelope.mount(slotEnvelope, {
+        config,
+        audio,
+        onOpened: startCountdownOrCelebrate,
+      });
+      const el = document.getElementById('screen-envelope');
+      if (el) el.dataset.ctaTap = config.envelope.ctaTap;
+    }
 
-  if (config.sections.celebration !== false) {
-    celebration.mount(slotCelebration, {
-      config,
-      audio,
-      onScrollNext: async () => {
-        await ensureLazySectionsLoaded();
-        const candidates = [
-          'screen-ramp-walk',
-          'screen-memories',
-          'screen-trophy-shelf',
-          'screen-memory-bubbles',
-          'screen-candle-wish',
-          'screen-rangoli',
-          'screen-wish-jar',
-        ];
-        const next = candidates
-          .map((id) => document.getElementById(id))
-          .find((el) => el && !el.hidden);
-        if (next) {
-          const top = Math.max(0, next.getBoundingClientRect().top + window.scrollY);
-          window.scrollTo({ top, behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: window.scrollY + window.innerHeight, behavior: 'smooth' });
-        }
-      },
-    });
-  }
+    if (config.sections.countdown !== false) {
+      countdown.mount(slotCountdown, {
+        config,
+        audio,
+        onComplete: revealMainExperience,
+      });
+    }
 
-  if (config.sections.wishJar !== false) {
-    wishJar.mount(slotWishJar, {
-      config,
-      audio,
-      toast,
-      onWishesChange: (updatedWishes) => wishBook.setWishes(updatedWishes, config),
-    });
-  }
+    if (config.sections.celebration !== false) {
+      celebration.mount(slotCelebration, {
+        config,
+        audio,
+        onScrollNext: async () => {
+          await ensureLazySectionsLoaded();
+          const candidates = [
+            'screen-ramp-walk',
+            'screen-memories',
+            'screen-trophy-shelf',
+            'screen-memory-bubbles',
+            'screen-candle-wish',
+            'screen-rangoli',
+            'screen-wish-jar',
+          ];
+          const next = candidates
+            .map((id) => document.getElementById(id))
+            .find((el) => el && !el.hidden);
+          if (next) {
+            const top = Math.max(0, next.getBoundingClientRect().top + window.scrollY);
+            window.scrollTo({ top, behavior: 'smooth' });
+          } else {
+            window.scrollTo({ top: window.scrollY + window.innerHeight, behavior: 'smooth' });
+          }
+        },
+      });
+    }
 
-  if (config.sections.wishBook !== false) {
-    wishBook.mount(slotWishBook, { config, audio, toast });
-    wishBook.setWishes(wishJar.getWishes(), config);
-  }
+    if (config.sections.wishJar !== false) {
+      wishJar.mount(slotWishJar, {
+        config,
+        audio,
+        toast,
+        onWishesChange: (updatedWishes) => wishBook.setWishes(updatedWishes, config),
+      });
+    }
 
-  if (config.sections.finalLetter !== false) {
-    finalLetter.mount(slotFinalLetter, {
-      config,
-      audio,
-      onReplay: replayExperience,
-    });
+    if (config.sections.wishBook !== false) {
+      wishBook.mount(slotWishBook, { config, audio, toast });
+      wishBook.setWishes(wishJar.getWishes(), config);
+    }
+
+    if (config.sections.finalLetter !== false) {
+      finalLetter.mount(slotFinalLetter, {
+        config,
+        audio,
+        onReplay: replayExperience,
+      });
+    }
+
+    if (config.sections.envelope !== false) {
+      envelope.show();
+    } else {
+      startCountdownOrCelebrate();
+    }
   }
 
   loader.setProgress(88);
@@ -617,34 +636,25 @@ async function bootstrap() {
     }
   }
 
-  function enterApp() {
-    if (config.sections.envelope !== false) {
-      envelope.show();
-    } else {
-      startCountdownOrCelebrate();
-    }
-  }
-
-  // Patience Gate: lock full site until config.unlockAt (2026-12-31T23:55:00+05:30).
-  // Bypassed automatically when ?preview=10 is present so testing always works!
+  // Patience Gate: hard-lock full site until config.unlockAt (2026-12-31T23:55:00+05:30).
+  // Nothing else is even mounted in the DOM until 11:55:00 PM IST!
+  // Bypassed only when ?preview=10 is present so testing always works.
   const unlockMs = config.unlockAt ? new Date(config.unlockAt).getTime() : 0;
   const gateEnabled = config.patienceGate?.enabled !== false && unlockMs > 0;
   const bypassGate = getPreviewSeconds() > 0;
   const forceGate = shouldForceGatePreview();
 
   if (gateEnabled && ((Date.now() < unlockMs && !bypassGate) || forceGate)) {
-    envelope.hide();
-    countdown.hide();
     const gate = createPatienceGateSection();
     gate.mount(experience, {
       config,
       unlockMs: forceGate ? Date.now() + 300000 : unlockMs,
       onUnlock: () => {
-        enterApp();
+        mountAndEnterApp();
       },
     });
   } else {
-    enterApp();
+    mountAndEnterApp();
   }
 
   loader.done();
