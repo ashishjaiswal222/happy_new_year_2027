@@ -49,9 +49,9 @@
 
 .ramp-hud-top {
   position: absolute;
-  top: calc(16px + var(--safe-top));
+  top: calc(70px + var(--safe-top));
   left: calc(16px + var(--safe-left));
-  right: calc(76px + var(--safe-right));
+  right: calc(16px + var(--safe-right));
   z-index: 6;
   display: flex;
   flex-wrap: wrap;
@@ -59,6 +59,13 @@
   justify-content: space-between;
   gap: 12px;
   pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .ramp-hud-top {
+    top: calc(20px + var(--safe-top));
+    right: calc(240px + var(--safe-right));
+  }
 }
 
 .ramp-hud-top button {

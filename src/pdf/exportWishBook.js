@@ -283,26 +283,17 @@ export async function generateWishBookPdf({
   });
 
   for (let i = 0; i < pages.length; i++) {
-    let dataUrl;
-    try {
-      dataUrl = await toPng(pages[i], {
-        cacheBust: false,
-        pixelRatio: 2,
-        width: 794,
-        height: 1123,
-        backgroundColor: i === 0 ? '#0b1020' : '#fbf6ed',
-      });
-    } catch {
-      // Safe fallback pass at pixelRatio 1.5 if high-DPI canvas hits mobile memory limits
-      dataUrl = await toPng(pages[i], {
-        cacheBust: false,
-        pixelRatio: 1.5,
-        width: 794,
-        height: 1123,
-        skipFonts: true,
-        backgroundColor: i === 0 ? '#0b1020' : '#fbf6ed',
-      });
-    }
+    // skipFonts: true prevents html-to-image from re-fetching & base64-inlining all 59 @font-face
+    // subsets on every page (which previously stalled Chrome for 80+ seconds!).
+    // Loaded fonts still render crisply directly inside the browser!
+    const dataUrl = await toPng(pages[i], {
+      cacheBust: false,
+      skipFonts: true,
+      pixelRatio: 1.75,
+      width: 794,
+      height: 1123,
+      backgroundColor: i === 0 ? '#0b1020' : '#fbf6ed',
+    });
     if (i > 0) doc.addPage();
     doc.addImage(dataUrl, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
   }
