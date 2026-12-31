@@ -43,7 +43,9 @@ export function createCelebrationSection() {
     const size = isMobileViewport() ? 58 + Math.random() * 30 : 66 + Math.random() * 44;
     btn.style.width = `${size}px`;
     btn.style.height = `${size}px`;
-    btn.style.left = `${6 + Math.random() * 82}%`;
+    // Float bubbles gently along the left & right lanes so they never block center CTA buttons!
+    const onLeft = Math.random() < 0.5;
+    btn.style.left = onLeft ? `${2 + Math.random() * 14}%` : `${80 + Math.random() * 12}%`;
     btn.style.setProperty('--dur', `${10 + Math.random() * 7}s`);
     btn.style.setProperty('--sway', `${(Math.random() - 0.5) * 60}px`);
     btn.textContent = messages[Math.floor(Math.random() * messages.length)] || '✨';

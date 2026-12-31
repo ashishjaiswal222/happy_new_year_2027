@@ -559,6 +559,8 @@
 
 .celebration-card {
   position: relative;
+  z-index: 12;
+  pointer-events: auto;
   max-width: 780px;
   margin: 0 auto;
   padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 44px);
@@ -598,10 +600,16 @@
 }
 
 .celebration-actions {
+  position: relative;
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
+}
+
+.celebration-actions .btn {
+  pointer-events: auto;
 }
 
 /* Interactive poppable bubbles */

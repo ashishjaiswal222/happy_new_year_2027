@@ -542,13 +542,25 @@ async function bootstrap() {
     celebration.mount(slotCelebration, {
       config,
       audio,
-      onScrollNext: () => {
-        const next =
-          document.getElementById('screen-ramp-walk') ||
-          document.getElementById('screen-memories') ||
-          document.getElementById('screen-trophy-shelf') ||
-          document.getElementById('screen-wish-jar');
-        next?.scrollIntoView({ behavior: 'smooth' });
+      onScrollNext: async () => {
+        await ensureLazySectionsLoaded();
+        const candidates = [
+          'screen-ramp-walk',
+          'screen-memories',
+          'screen-trophy-shelf',
+          'screen-memory-bubbles',
+          'screen-candle-wish',
+          'screen-rangoli',
+          'screen-wish-jar',
+        ];
+        const next = candidates
+          .map((id) => document.getElementById(id))
+          .find((el) => el && !el.hidden);
+        if (next) {
+          next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' });
+        }
       },
     });
   }
