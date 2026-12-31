@@ -1,4 +1,5 @@
 import { createRangoliDividerSvg, createRangoliSvg } from '../components/rangoliSvg.js';
+import { assetUrl } from '../utils/assets.js';
 import { escapeHtml, prefersReducedMotion } from '../utils/device.js';
 
 /**
@@ -143,6 +144,13 @@ export function createFinalLetterSection() {
             </div>
             <p class="letter-closing">${escapeHtml(c.closing)}</p>
             <p class="letter-signature">${escapeHtml(c.signature)}</p>
+            <div class="voice-note-wrap" id="voice-note-wrap" hidden>
+              <button type="button" class="btn voice-note-btn" id="voice-note-btn" aria-pressed="false">
+                <span class="voice-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="voice-note-label">${escapeHtml(config.voiceNote?.label || 'Hear me')}</span>
+              </button>
+              <small class="voice-note-hint">${escapeHtml(config.voiceNote?.hint || '')}</small>
+            </div>
           </div>
         </article>
 
@@ -232,9 +240,73 @@ export function createFinalLetterSection() {
     });
 
     root.querySelector('#btn-replay').addEventListener('click', () => {
+      stopVoiceNote();
       audio.sfx.replay();
       onReplay?.();
     });
+
+    // Optional Voice Note ("Hear me") — auto-hides if public/audio/voice.mp3 is missing
+    const voiceWrap = root.querySelector('#voice-note-wrap');
+    const voiceBtn = root.querySelector('#voice-note-btn');
+    const voiceLabel = root.querySelector('#voice-note-label');
+    let voiceAudio = null;
+    let voicePlaying = false;
+
+    function stopVoiceNote() {
+      if (voiceAudio) {
+        voiceAudio.pause();
+        voiceAudio.currentTime = 0;
+      }
+      voicePlaying = false;
+      audio.setDucking(false);
+      voiceBtn?.classList.remove('is-playing');
+      voiceBtn?.setAttribute('aria-pressed', 'false');
+      if (voiceLabel && config.voiceNote?.label) voiceLabel.textContent = config.voiceNote.label;
+    }
+
+    if (config.sections.voiceNote !== false && config.voiceNote?.file && voiceWrap && voiceBtn) {
+      const voiceSrc = assetUrl(config.voiceNote.file);
+      fetch(voiceSrc, { method: 'HEAD' })
+        .then((res) => {
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.includes('text/html')) return;
+          voiceAudio = new Audio(voiceSrc);
+          voiceAudio.preload = 'metadata';
+          voiceWrap.hidden = false;
+
+          voiceAudio.addEventListener('ended', () => stopVoiceNote());
+          voiceAudio.addEventListener('error', () => {
+            stopVoiceNote();
+            voiceWrap.hidden = true;
+          });
+
+          voiceBtn.addEventListener('click', async () => {
+            if (!voiceAudio) return;
+            if (voicePlaying) {
+              voiceAudio.pause();
+              voicePlaying = false;
+              audio.setDucking(false);
+              voiceBtn.classList.remove('is-playing');
+              voiceBtn.setAttribute('aria-pressed', 'false');
+              voiceLabel.textContent = config.voiceNote.label;
+            } else {
+              audio.setDucking(true);
+              try {
+                await voiceAudio.play();
+                voicePlaying = true;
+                voiceBtn.classList.add('is-playing');
+                voiceBtn.setAttribute('aria-pressed', 'true');
+                voiceLabel.textContent = config.voiceNote.playingLabel;
+              } catch {
+                audio.setDucking(false);
+              }
+            }
+          });
+        })
+        .catch(() => {
+          // File missing or blocked — keep button cleanly hidden
+        });
+    }
 
     io = new IntersectionObserver(
       (entries) => {

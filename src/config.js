@@ -50,6 +50,11 @@ export const config = {
     wishJar: true,
     wishBook: true,
     finalLetter: true,
+    voiceNote: true,
+    candleWish: true,
+    openWhen: true,
+    storyQuiz: true,
+    designStudio: true,
   },
 
   // Loading screen & section menu copy
@@ -537,6 +542,14 @@ export const config = {
           'You never have to rush every bloom. Guard your quiet evenings, hydrate, stretch, smile at yourself in the mirror, and rest without guilt.',
       },
     ],
+  },
+
+  // BONUS 1 — Voice Note ("Hear me" button in Finale; auto-hides if file missing)
+  voiceNote: {
+    file: 'audio/voice.mp3',
+    label: 'Hear me',
+    playingLabel: 'Pause voice note',
+    hint: 'Music gently lowers while my voice plays',
   },
 
   // Screen 7 — Final Letter

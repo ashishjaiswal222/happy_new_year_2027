@@ -29,6 +29,7 @@ export function createAudioEngine(musicConfig, cassetteTracks = []) {
   let playing = false;
   let muted = false;
   let volume = 0.85;
+  let ducked = false;
   let currentTrackIndex = 0;
   let pausedByVisibility = false;
   let mp3Audio = null;
@@ -83,19 +84,29 @@ export function createAudioEngine(musicConfig, cassetteTracks = []) {
   }
 
   function applyGainAndMute() {
+    const duckMultiplier = ducked ? 0.22 : 1;
     if (masterBus) {
       masterBus.mute = muted;
       masterBus.volume.value = sliderToDb(volume);
     }
+    if (musicBus) {
+      const baseDb = musicConfig.volumeDb ?? -7;
+      musicBus.volume.rampTo(ducked ? baseDb - 14 : baseDb, 0.28);
+    }
     if (mp3Audio) {
       mp3Audio.muted = muted;
-      mp3Audio.volume = Math.max(0, Math.min(1, volume * 0.8));
+      mp3Audio.volume = Math.max(0, Math.min(1, volume * 0.8 * duckMultiplier));
       if (muted || !playing || pausedByVisibility) {
         mp3Audio.pause();
       } else if (started) {
         mp3Audio.play().catch(() => {});
       }
     }
+  }
+
+  function setDucking(active) {
+    ducked = Boolean(active);
+    applyGainAndMute();
   }
 
   function clearActiveParts() {
@@ -746,6 +757,7 @@ export function createAudioEngine(musicConfig, cassetteTracks = []) {
     selectTrack,
     nextTrack,
     setVolume,
+    setDucking,
     toggleMute,
     isMuted: () => muted,
     isStarted: () => started,

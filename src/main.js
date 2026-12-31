@@ -12,6 +12,7 @@ import './styles/base.css';
 import './styles/sections.css';
 import './styles/phase2.css';
 import './styles/phase3.css';
+import './styles/phase4.css';
 import './styles/pdf-template.css';
 
 import { config } from './config.js';
