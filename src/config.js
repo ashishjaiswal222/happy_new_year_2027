@@ -9,6 +9,7 @@ export const config = {
   from: 'Ashish',
   to: 'Bhoomi',
   year: 2027,
+  unlockAt: '2026-12-31T23:55:00+05:30',
   targetDate: '2027-01-01T00:00:00+05:30',
   pageTitle: 'For Bhoomi · Happy New Year 2027',
   storageKey: 'ny2027_bhoomi_wishes_v1',
@@ -101,6 +102,24 @@ export const config = {
     wishJar: 'Wish Jar',
     wishBook: 'Wish Book',
     finalLetter: 'Finale',
+  },
+
+  // Patience Gate — locks the full site until unlockAt (5 min before midnight)
+  patienceGate: {
+    enabled: true,
+    eyebrow: 'A Midnight Surprise Awaits',
+    heading: 'Just a Little Patience ✨',
+    message:
+      'I made something really special for you — full of lights, memories, music, and wishes for 2027. Come back at 11:55 PM tonight (just 5 minutes before midnight) and this door will open automatically.',
+    subNote: 'Stay excited, don’t peek early! Keep this page open or return when the timer hits zero.',
+    unlockBadge: 'Unlocks tonight at 11:55 PM IST',
+    unlockingText: 'It’s time… unlocking your surprise ✨',
+    units: {
+      days: 'Days',
+      hours: 'Hours',
+      minutes: 'Minutes',
+      seconds: 'Seconds',
+    },
   },
 
   // Screen 1 — 3D Envelope

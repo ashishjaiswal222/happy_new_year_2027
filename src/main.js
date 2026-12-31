@@ -21,6 +21,7 @@ import { mountStarfieldScene } from './scenes/starfieldScene.js';
 import { hasSharedWebGL } from './scenes/sharedRenderer.js';
 import { prefersReducedMotion } from './utils/device.js';
 import { createEnvelopeSection } from './sections/envelope.js';
+import { createPatienceGateSection } from './sections/patienceGate.js';
 import { createCountdownSection } from './sections/countdown.js';
 import { createCelebrationSection } from './sections/celebration.js';
 import { createMemoriesSection } from './sections/memories.js';
@@ -66,6 +67,15 @@ function getPreviewSeconds() {
     return Number.isFinite(val) && val > 0 ? Math.min(val, 300) : 0;
   } catch {
     return 0;
+  }
+}
+
+function shouldForceGatePreview() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('gate') === '1';
+  } catch {
+    return false;
   }
 }
 
@@ -607,10 +617,32 @@ async function bootstrap() {
     }
   }
 
-  if (config.sections.envelope !== false) {
-    envelope.show();
+  function enterApp() {
+    if (config.sections.envelope !== false) {
+      envelope.show();
+    } else {
+      startCountdownOrCelebrate();
+    }
+  }
+
+  // Patience Gate: lock full site until config.unlockAt (2026-12-31T23:55:00+05:30).
+  // Bypassed automatically when ?preview=10 is present so testing always works!
+  const unlockMs = config.unlockAt ? new Date(config.unlockAt).getTime() : 0;
+  const gateEnabled = config.patienceGate?.enabled !== false && unlockMs > 0;
+  const bypassGate = getPreviewSeconds() > 0;
+  const forceGate = shouldForceGatePreview();
+
+  if (gateEnabled && ((Date.now() < unlockMs && !bypassGate) || forceGate)) {
+    const gate = createPatienceGateSection();
+    gate.mount(experience, {
+      config,
+      unlockMs: forceGate ? Date.now() + 300000 : unlockMs,
+      onUnlock: () => {
+        enterApp();
+      },
+    });
   } else {
-    startCountdownOrCelebrate();
+    enterApp();
   }
 
   loader.done();

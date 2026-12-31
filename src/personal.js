@@ -46,6 +46,13 @@ export function applyPersonal(c) {
     secretSignOff: 'Yours, Sinu',
   });
 
+  Object.assign(c.patienceGate, {
+    heading: 'A Little Patience, Kittu ✨',
+    message:
+      'Before the clock turns to 2027, I made a quiet little corner of the internet just for you — full of crowns, snow, cafés, music, and wishes. Come back at 11:55 PM tonight (just 5 minutes before New Year) and it will unlock automatically.',
+    subNote: 'Drink water, rest a little, and meet me right here at 11:55 PM. — Your Sinu',
+  });
+
   c.envelope.letterPreviewTitle = 'My dearest Kittu,';
   Object.assign(c.finalLetter, {
     salutation: 'My Bhoomi, my Kittu,',
