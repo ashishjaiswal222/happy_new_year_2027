@@ -295,6 +295,14 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
+}
+
+.screen--envelope,
+.screen--countdown,
+.screen--celebration {
+  content-visibility: visible;
 }
 
 .screen[hidden] {
@@ -535,6 +543,20 @@ img {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6b6175;
+}
+
+/* Reduce GPU blur cost on small mobile screens while preserving crisp luxury glass styling */
+@media (max-width: 767px) {
+  .hud-btn,
+  .celebration-card,
+  .wish-form-card,
+  .engrave-card,
+  .ramp-caption-bar,
+  .ramp-finale,
+  .toast {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 /* Reduced motion */

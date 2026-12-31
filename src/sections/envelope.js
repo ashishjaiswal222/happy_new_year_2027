@@ -120,7 +120,7 @@ export function createEnvelopeSection() {
     const revealedEl = root.querySelector('#envelope-revealed');
     const continueBtn = root.querySelector('#envelope-continue-btn');
 
-    trigger.addEventListener('click', async () => {
+    trigger.addEventListener('click', () => {
       if (opened) return;
       opened = true;
 
@@ -128,22 +128,24 @@ export function createEnvelopeSection() {
       statusEl.textContent = c.ctaOpening;
       burstGoldSparkles(sealEl);
 
-      await audio.start();
-      audio.sfx.waxSealBreak();
-      setTimeout(() => audio.sfx.envelopeOpen(), 220);
+      // Fire audio unlock asynchronously — NEVER block the UI or "Step into 2027 →" button!
+      audio.start().then(() => {
+        audio.sfx.waxSealBreak();
+        setTimeout(() => audio.sfx.envelopeOpen(), 180);
+      });
 
-      // Swap smoothly to clean unobstructed letter card + clickable button
+      // Snappy reveal: full letter + instant-clickable "Step into 2027 →" button
       setTimeout(() => {
         stage.hidden = true;
         revealedEl.hidden = false;
         continueBtn.focus({ preventScroll: true });
-      }, 820);
+      }, 280);
     });
 
     continueBtn.addEventListener('click', () => {
-      audio.sfx.softClick();
-      audio.sfx.firework();
+      // Advance instantly on the very first tap
       onOpened?.();
+      setTimeout(() => audio.sfx.firework(), 40);
     });
   }
 

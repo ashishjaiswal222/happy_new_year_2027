@@ -346,8 +346,8 @@ export function createAudioEngine(musicConfig, cassetteTracks = []) {
     musicBus = new Tone.Volume(musicConfig.volumeDb ?? -7).connect(masterBus);
     sfxBus = new Tone.Volume(musicConfig.sfxVolumeDb ?? -3).connect(masterBus);
 
-    const reverb = new Tone.Reverb({ decay: 3.4, wet: 0.4 }).connect(musicBus);
-    const sfxReverb = new Tone.Reverb({ decay: 2.8, wet: 0.34 }).connect(sfxBus);
+    const reverb = new Tone.Reverb({ decay: 1.8, wet: 0.32 }).connect(musicBus);
+    const sfxReverb = new Tone.Reverb({ decay: 1.5, wet: 0.28 }).connect(sfxBus);
     const chorus = new Tone.Chorus({ frequency: 1.3, delayTime: 3.8, depth: 0.5, wet: 0.4 }).start();
     const lpFilter = new Tone.Filter({ frequency: 2600, type: 'lowpass', rolloff: -12 }).connect(reverb);
     chorus.connect(lpFilter);
