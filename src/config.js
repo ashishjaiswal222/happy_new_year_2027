@@ -548,6 +548,56 @@ export const config = {
     ],
   },
 
+  // BONUS 3 — "Open when..." Envelopes (short warm drafts — easy to personalize)
+  openWhen: {
+    eyebrow: 'Little Letters for Any Day',
+    heading: 'Open When…',
+    subtext: 'Save this page and open one whenever you need a soft reminder.',
+    closeLabel: 'Close letter',
+    envelopes: [
+      {
+        id: 'ow-stressed',
+        title: 'Open when you’re stressed',
+        tag: 'Breathe & Reset',
+        emoji: '🌿',
+        color: '#8ED3D0',
+        body:
+          'Put your phone down for five quiet minutes after reading this. Drink a sip of water, drop your shoulders, and remember: you do not have to solve the entire month tonight. Take just the next small step. I believe in you.',
+        signOff: 'Always cheering for you, Sinu',
+      },
+      {
+        id: 'ow-competition',
+        title: 'Open on competition day',
+        tag: 'Own the Stage',
+        emoji: '👑',
+        color: '#e6c889',
+        body:
+          'Chin up, slow breath, walk in like the spotlight was switched on just for you. You have already put in the hard work — today you just get to enjoy every second of it. Win or learn, I am already proud of you.',
+        signOff: 'Front row always, Sinu',
+      },
+      {
+        id: 'ow-missing',
+        title: 'Open when you miss me',
+        tag: 'Close at Heart',
+        emoji: '💗',
+        color: '#f3b8c8',
+        body:
+          'Close your eyes and think of our favourite café table, the snow, or that tiny Christmas candle house. Send me a tiny message — even a single emoji — and I will show up for you as soon as I can.',
+        signOff: 'Thinking of you, Sinu',
+      },
+      {
+        id: 'ow-smile',
+        title: 'Open when you need a smile',
+        tag: 'Instant Warmth',
+        emoji: '✨',
+        color: '#c4b8f0',
+        body:
+          'Reminder: you turned a random lecture question on 9 September into my favourite story of the year. Also — drink water, water your plant, and smile at the prettiest girl in the mirror right now.',
+        signOff: 'Your biggest fan, Sinu',
+      },
+    ],
+  },
+
   // BONUS 2 — Christmas Candle Wish (blow via mic locally or tap flame; never records/uploads)
   candleWish: {
     eyebrow: 'Make a Warm Wish',
