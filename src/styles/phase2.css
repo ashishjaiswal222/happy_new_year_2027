@@ -4,6 +4,7 @@
 .screen--ramp-walk {
   position: relative;
   width: 100%;
+  height: 360svh;
   background: var(--bg-midnight);
 }
 
@@ -12,7 +13,8 @@
 }
 
 .ramp-pin-stage {
-  position: relative;
+  position: sticky;
+  top: 0;
   width: 100%;
   height: 100svh;
   overflow: hidden;

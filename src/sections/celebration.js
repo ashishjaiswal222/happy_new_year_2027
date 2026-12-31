@@ -137,13 +137,16 @@ export function createCelebrationSection() {
       launchBurst(2, audio);
     });
 
-    root.querySelector('#btn-launch-firework').addEventListener('click', () => {
+    root.querySelector('#btn-launch-firework').addEventListener('click', (e) => {
+      e.stopPropagation();
       launchBurst(isMobileViewport() ? 2 : 4, audio);
     });
 
-    root.querySelector('#btn-scroll-next').addEventListener('click', () => {
-      audio.sfx.softClick();
+    root.querySelector('#btn-scroll-next').addEventListener('click', (e) => {
+      e.stopPropagation();
+      // Scroll IMMEDIATELY — never let audio block navigation
       ctx.onScrollNext?.();
+      setTimeout(() => audio.sfx.softClick(), 0);
     });
   }
 

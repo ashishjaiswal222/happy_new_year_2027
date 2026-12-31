@@ -5,11 +5,11 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-midnight);
   color: var(--ink-light);
   -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: auto;
 }
 
 body {
@@ -24,7 +24,8 @@ body {
     radial-gradient(circle at 86% 18%, rgba(243, 184, 200, 0.12), transparent 40%),
     radial-gradient(circle at 50% 85%, rgba(230, 200, 137, 0.1), transparent 46%),
     linear-gradient(180deg, #070b18 0%, #0b1020 45%, #10152a 100%);
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   -webkit-font-smoothing: antialiased;
 }
 

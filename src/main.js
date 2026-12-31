@@ -353,7 +353,13 @@ async function bootstrap() {
       );
     }
 
-    await Promise.all(tasks);
+    // Use allSettled so one slow/failed chunk can NEVER freeze scrolling or hide other sections!
+    const results = await Promise.allSettled(tasks);
+    results.forEach((r) => {
+      if (r.status === 'rejected') {
+        console.error('Lazy section load error:', r.reason);
+      }
+    });
   }
 
   function setupNavigation() {
@@ -557,9 +563,10 @@ async function bootstrap() {
           .map((id) => document.getElementById(id))
           .find((el) => el && !el.hidden);
         if (next) {
-          next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const top = Math.max(0, next.getBoundingClientRect().top + window.scrollY);
+          window.scrollTo({ top, behavior: 'smooth' });
         } else {
-          window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' });
+          window.scrollTo({ top: window.scrollY + window.innerHeight, behavior: 'smooth' });
         }
       },
     });

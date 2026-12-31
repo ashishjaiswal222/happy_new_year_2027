@@ -1,6 +1,4 @@
 import * as THREE from 'three';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { assetUrl } from '../utils/assets.js';
 import { escapeHtml, isMobileViewport, prefersReducedMotion } from '../utils/device.js';
 import {
@@ -8,8 +6,6 @@ import {
   hasSharedWebGL,
   releaseSharedRenderer,
 } from '../scenes/sharedRenderer.js';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const OWNER_ID = 'ramp-walk';
 
@@ -376,7 +372,16 @@ export function createRampWalkSection() {
       onSkipCb?.();
     });
 
-    const parts = buildScene(config, canvasWrap);
+    let parts;
+    try {
+      parts = buildScene(config, canvasWrap);
+    } catch (err) {
+      console.error('3D Ramp Walk fallback triggered:', err);
+      root.remove();
+      root = null;
+      ctx.onFallback?.();
+      return;
+    }
 
     let lastFlashTime = 0;
 
@@ -507,19 +512,20 @@ export function createRampWalkSection() {
     document.addEventListener('visibilitychange', onVisibility);
     cleanupFns.push(() => document.removeEventListener('visibilitychange', onVisibility));
 
-    // Bind ScrollTrigger after section becomes visible
+    // Native sticky scroll progress (zero ScrollTrigger pin-spacer scroll-lock bugs!)
+    function syncProgressFromScroll() {
+      if (!root || root.hidden) return;
+      const rect = root.getBoundingClientRect();
+      const scrollable = Math.max(1, root.offsetHeight - window.innerHeight);
+      const raw = -rect.top / scrollable;
+      progress = Math.max(0, Math.min(1, raw));
+    }
+
+    window.addEventListener('scroll', syncProgressFromScroll, { passive: true });
+    cleanupFns.push(() => window.removeEventListener('scroll', syncProgressFromScroll));
+
     root._bindScroll = () => {
-      scrollTrigger?.kill();
-      scrollTrigger = ScrollTrigger.create({
-        trigger: pinStage,
-        start: 'top top',
-        end: () => `+=${Math.max(window.innerHeight * 0.52 * Math.max(parts.photoCount, 6), 2400)}`,
-        pin: true,
-        scrub: 0.65,
-        onUpdate: (self) => {
-          progress = self.progress;
-        },
-      });
+      syncProgressFromScroll();
     };
   }
 
@@ -528,7 +534,6 @@ export function createRampWalkSection() {
     root.hidden = false;
     requestAnimationFrame(() => {
       root?._bindScroll?.();
-      ScrollTrigger.refresh();
     });
   }
 
