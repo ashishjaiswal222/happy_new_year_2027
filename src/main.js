@@ -188,6 +188,7 @@ async function bootstrap() {
   const slotRangoli = createSlot(experience, 'slot-rangoli');
   const slotOpenWhen = createSlot(experience, 'slot-open-when');
   const slotStoryQuiz = createSlot(experience, 'slot-story-quiz');
+  const slotDesignStudio = createSlot(experience, 'slot-design-studio');
   const slotCassette = createSlot(experience, 'slot-cassette');
   const slotOracle = createSlot(experience, 'slot-oracle');
   const slotWishJar = createSlot(experience, 'slot-wish-jar');
@@ -209,6 +210,7 @@ async function bootstrap() {
   let rangoliMod = null;
   let openWhenMod = null;
   let storyQuizMod = null;
+  let designStudioMod = null;
   let cassetteMod = null;
   let oracleMod = null;
   let extraLoaded = false;
@@ -314,6 +316,20 @@ async function bootstrap() {
       );
     }
 
+    if (config.sections.designStudio !== false) {
+      tasks.push(
+        import('./sections/designStudio.js').then(({ createDesignStudioSection }) => {
+          designStudioMod = createDesignStudioSection();
+          designStudioMod.mount(slotDesignStudio, {
+            config,
+            audio,
+            toast,
+            onDesignLookChange: (look) => wishBook.setDesignLook(look, config),
+          });
+        })
+      );
+    }
+
     if (config.sections.cassette !== false) {
       tasks.push(
         import('./sections/cassettePlayer.js').then(({ createCassetteSection }) => {
@@ -353,6 +369,7 @@ async function bootstrap() {
       config.sections.rangoli !== false && { sectionId: 'screen-rangoli', label: config.nav.rangoli },
       config.sections.openWhen !== false && { sectionId: 'screen-open-when', label: config.nav.openWhen },
       config.sections.storyQuiz !== false && { sectionId: 'screen-story-quiz', label: config.nav.storyQuiz },
+      config.sections.designStudio !== false && { sectionId: 'screen-design-studio', label: config.nav.designStudio },
       config.sections.cassette !== false && { sectionId: 'screen-cassette', label: config.nav.cassette },
       config.sections.oracle !== false && { sectionId: 'screen-oracle', label: config.nav.oracle },
       config.sections.wishJar !== false && { sectionId: 'screen-wish-jar', label: config.nav.wishJar },
@@ -446,6 +463,7 @@ async function bootstrap() {
     rangoliMod?.show();
     openWhenMod?.show();
     storyQuizMod?.show();
+    designStudioMod?.show();
     cassetteMod?.show();
     oracleMod?.show();
 
@@ -480,6 +498,7 @@ async function bootstrap() {
     rangoliMod?.hide();
     openWhenMod?.hide();
     storyQuizMod?.hide();
+    designStudioMod?.hide();
     cassetteMod?.hide();
     oracleMod?.hide();
     wishJar.hide();

@@ -357,3 +357,33 @@
   font-style: italic;
   color: #776d82;
 }
+
+/* Feature 5 PDF Addition: Design Studio Look */
+.pdf-design-card {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1.5px solid #c9a25c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.pdf-design-img {
+  width: 220px;
+  height: 264px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #0d1324;
+  margin: 8px 0;
+}
+
+.pdf-design-caption {
+  margin: 0;
+  font-family: 'Caveat', 'Noto Sans Devanagari', cursive;
+  font-size: 20px;
+  color: #9c2c44;
+}

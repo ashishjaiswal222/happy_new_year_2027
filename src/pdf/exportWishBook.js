@@ -81,6 +81,7 @@ export async function generateWishBookPdf({
   trophyWish = '',
   rangoliImage = '',
   oracleCards = [],
+  designLook = null,
   config,
 }) {
   const host = document.getElementById('pdf-offscreen-root');
@@ -110,6 +111,7 @@ export async function generateWishBookPdf({
   if (wishes.length) summaryBits.push(`${wishes.length} ${wishes.length === 1 ? 'Wish' : 'Wishes'}`);
   if (trophyWish.trim()) summaryBits.push('2027 Trophy');
   if (oracleCards.length) summaryBits.push(`${oracleCards.length} Oracle ${oracleCards.length === 1 ? 'Card' : 'Cards'}`);
+  if (designLook?.image) summaryBits.push('2027 Design Look');
   if (rangoliImage) summaryBits.push('Custom Rangoli');
 
   cover.insertAdjacentHTML(
@@ -160,6 +162,23 @@ export async function generateWishBookPdf({
       <p class="pdf-trophy-text">${escapeHtml(trophyWish)}</p>
     `;
     bodyArea.appendChild(tCard);
+  }
+
+  // Feature 5: Design Studio 2027 Look card
+  if (designLook && designLook.image) {
+    const dCard = document.createElement('article');
+    dCard.className = 'pdf-design-card';
+    dCard.innerHTML = `
+      <p class="pdf-trophy-kicker">✨ ${escapeHtml(pdfCopy.designSectionHeading || 'My 2027 Design Studio Look')}</p>
+      <img class="pdf-design-img" src="${escapeHtml(designLook.image)}" alt="${escapeHtml(designLook.caption || '')}" />
+      <p class="pdf-design-caption">${escapeHtml(designLook.caption || '')}</p>
+    `;
+    bodyArea.appendChild(dCard);
+    if (bodyArea.offsetHeight > MAX_BODY_HEIGHT && bodyArea.children.length > 1) {
+      dCard.remove();
+      startNewContentPage();
+      bodyArea.appendChild(dCard);
+    }
   }
 
   // Phase 3: Drawn 2027 Oracle Cards spread

@@ -12,6 +12,7 @@ export function createWishBookSection() {
   let currentTrophyWish = '';
   let currentRangoliArt = '';
   let currentOracleCards = [];
+  let currentDesignLook = null;
   let generating = false;
 
   function triggerDownload(file) {
@@ -32,7 +33,8 @@ export function createWishBookSection() {
     return (
       currentWishes.length > 0 ||
       Boolean(currentTrophyWish.trim()) ||
-      currentOracleCards.length > 0
+      currentOracleCards.length > 0 ||
+      Boolean(currentDesignLook?.image)
     );
   }
 
@@ -45,6 +47,7 @@ export function createWishBookSection() {
     const count = currentWishes.length;
     const extras = [];
     if (currentTrophyWish.trim()) extras.push('2027 trophy');
+    if (currentDesignLook?.image) extras.push('design look');
     if (currentOracleCards.length) extras.push(`${currentOracleCards.length} oracle`);
     if (currentRangoliArt) extras.push('rangoli cover');
 
@@ -78,6 +81,7 @@ export function createWishBookSection() {
       trophyWish: currentTrophyWish,
       rangoliImage: currentRangoliArt,
       oracleCards: currentOracleCards,
+      designLook: currentDesignLook,
       config,
     });
   }
@@ -206,6 +210,11 @@ export function createWishBookSection() {
     updateState(config);
   }
 
+  function setDesignLook(look, config) {
+    currentDesignLook = look && look.image ? look : null;
+    updateState(config);
+  }
+
   function show() {
     if (root) root.hidden = false;
   }
@@ -219,5 +228,5 @@ export function createWishBookSection() {
     root = null;
   }
 
-  return { id: 'wishBook', mount, setWishes, setTrophyWish, setRangoliArt, setOracleCards, show, hide, destroy };
+  return { id: 'wishBook', mount, setWishes, setTrophyWish, setRangoliArt, setOracleCards, setDesignLook, show, hide, destroy };
 }

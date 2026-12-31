@@ -19,6 +19,7 @@ export const config = {
     rangoliArt: 'ny2027_bhoomi_rangoli_art_v1',
     rangoliPdfCover: 'ny2027_bhoomi_rangoli_pdf_v1',
     oracleCards: 'ny2027_bhoomi_oracle_v1',
+    designLook: 'ny2027_bhoomi_design_look_v1',
   },
 
   // Theme palette (Pinterest scrapbook × luxury fashion show)
@@ -299,6 +300,7 @@ export const config = {
       trophyBadgeLabel: '2027 Championship Goal',
       oracleSectionHeading: 'My 2027 Oracle Cards',
       oracleDisclaimer: 'Just for fun, written with love',
+      designSectionHeading: 'My 2027 Design Studio Look',
       pageLabel: 'Page',
       closingTitle: 'This Year Is Yours, Bhoomi',
       closingQuote:
@@ -545,6 +547,52 @@ export const config = {
         message:
           'You never have to rush every bloom. Guard your quiet evenings, hydrate, stretch, smile at yourself in the mirror, and rest without guilt.',
       },
+    ],
+  },
+
+  // BONUS 5 — Design Studio (original SVG outfits, runway walk, save image & PDF)
+  designStudio: {
+    eyebrow: 'Atelier 2027',
+    heading: 'The Design Studio',
+    subtext: 'Mix an original silhouette, colour palette, and crown — then send your look down the spotlight runway and save it to your Wish Book PDF.',
+    labels: {
+      outfit: 'Silhouette',
+      color: 'Fabric Colour',
+      accent: 'Trim & Glow',
+      accessory: 'Crown & Accessory',
+      walk: 'Walk the Runway ✨',
+      saveImage: 'Save Look PNG',
+      addToPdf: 'Add to Wish Book PDF',
+    },
+    savedBadge: 'Saved to your 2027 Wish Book PDF ✓',
+    savedToast: 'Design look saved as PNG ✨',
+    addedToast: 'Your 2027 couture look is added to the Wish Book PDF ✨',
+    outfits: [
+      { id: 'saree', name: 'Royal Saree Drape' },
+      { id: 'gown', name: 'Runway Gown' },
+      { id: 'blazer', name: 'Editorial Co-ord' },
+      { id: 'cape', name: 'Festive Cape Set' },
+    ],
+    colors: [
+      { name: 'Aqua Splash', hex: '#8ED3D0' },
+      { name: 'Blush Pink', hex: '#f3b8c8' },
+      { name: 'Champagne Gold', hex: '#e6c889' },
+      { name: 'Crimson Rose', hex: '#9c2c44' },
+      { name: 'Midnight Silk', hex: '#1c2541' },
+      { name: 'Emerald', hex: '#3e8e7e' },
+      { name: 'Ivory Pearl', hex: '#f5efe3' },
+    ],
+    accents: [
+      { name: 'Gold', hex: '#e6c889' },
+      { name: 'Aqua', hex: '#8ED3D0' },
+      { name: 'Rose', hex: '#f3b8c8' },
+      { name: 'Silver', hex: '#dde5f2' },
+    ],
+    accessories: [
+      { id: 'tiara', name: 'Silver Tiara' },
+      { id: 'halo', name: 'Star Halo Crown' },
+      { id: 'pearl', name: 'Pearl Band' },
+      { id: 'none', name: 'Minimalist' },
     ],
   },
 
