@@ -187,6 +187,7 @@ async function bootstrap() {
   const slotCandleWish = createSlot(experience, 'slot-candle-wish');
   const slotRangoli = createSlot(experience, 'slot-rangoli');
   const slotOpenWhen = createSlot(experience, 'slot-open-when');
+  const slotStoryQuiz = createSlot(experience, 'slot-story-quiz');
   const slotCassette = createSlot(experience, 'slot-cassette');
   const slotOracle = createSlot(experience, 'slot-oracle');
   const slotWishJar = createSlot(experience, 'slot-wish-jar');
@@ -207,6 +208,7 @@ async function bootstrap() {
   let candleWishMod = null;
   let rangoliMod = null;
   let openWhenMod = null;
+  let storyQuizMod = null;
   let cassetteMod = null;
   let oracleMod = null;
   let extraLoaded = false;
@@ -303,6 +305,15 @@ async function bootstrap() {
       );
     }
 
+    if (config.sections.storyQuiz !== false) {
+      tasks.push(
+        import('./sections/storyQuiz.js').then(({ createStoryQuizSection }) => {
+          storyQuizMod = createStoryQuizSection();
+          storyQuizMod.mount(slotStoryQuiz, { config, audio });
+        })
+      );
+    }
+
     if (config.sections.cassette !== false) {
       tasks.push(
         import('./sections/cassettePlayer.js').then(({ createCassetteSection }) => {
@@ -341,6 +352,7 @@ async function bootstrap() {
       config.sections.candleWish !== false && { sectionId: 'screen-candle-wish', label: config.nav.candleWish },
       config.sections.rangoli !== false && { sectionId: 'screen-rangoli', label: config.nav.rangoli },
       config.sections.openWhen !== false && { sectionId: 'screen-open-when', label: config.nav.openWhen },
+      config.sections.storyQuiz !== false && { sectionId: 'screen-story-quiz', label: config.nav.storyQuiz },
       config.sections.cassette !== false && { sectionId: 'screen-cassette', label: config.nav.cassette },
       config.sections.oracle !== false && { sectionId: 'screen-oracle', label: config.nav.oracle },
       config.sections.wishJar !== false && { sectionId: 'screen-wish-jar', label: config.nav.wishJar },
@@ -433,6 +445,7 @@ async function bootstrap() {
     candleWishMod?.show();
     rangoliMod?.show();
     openWhenMod?.show();
+    storyQuizMod?.show();
     cassetteMod?.show();
     oracleMod?.show();
 
@@ -466,6 +479,7 @@ async function bootstrap() {
     candleWishMod?.hide();
     rangoliMod?.hide();
     openWhenMod?.hide();
+    storyQuizMod?.hide();
     cassetteMod?.hide();
     oracleMod?.hide();
     wishJar.hide();

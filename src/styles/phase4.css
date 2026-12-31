@@ -346,3 +346,121 @@
   font-size: 1.7rem;
   color: var(--wax-crimson);
 }
+
+/* ============================================================================
+   FEATURE 4 — OUR STORY QUIZ
+   ============================================================================ */
+.quiz-card {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: var(--radius-lg);
+  background: rgba(15, 22, 42, 0.86);
+  border: 1px solid rgba(230, 200, 137, 0.34);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.quiz-progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.quiz-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.quiz-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.quiz-dot.is-active {
+  background: var(--aqua-splash);
+  box-shadow: 0 0 10px rgba(142, 211, 208, 0.8);
+}
+
+.quiz-dot.is-done {
+  background: var(--champagne-gold);
+}
+
+.quiz-prompt {
+  margin: 8px 0 22px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 4.5vw, 2.2rem);
+  line-height: 1.2;
+  color: var(--ink-light);
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 540px) {
+  .quiz-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.quiz-opt-btn {
+  min-height: 50px;
+  border-radius: var(--radius-md);
+}
+
+.quiz-opt-btn.is-wrong {
+  opacity: 0.56;
+  border-color: rgba(243, 184, 200, 0.45);
+}
+
+.quiz-feedback {
+  margin: 18px 0 0;
+  min-height: 1.4em;
+  font-size: 0.96rem;
+}
+
+.quiz-feedback.is-right {
+  color: var(--aqua-splash);
+  font-weight: 600;
+}
+
+.quiz-feedback.is-gentle {
+  color: var(--blush-pink);
+}
+
+.quiz-reward {
+  padding: 24px 18px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(155deg, #fffdf8 0%, #f4ead9 100%);
+  color: var(--ink-dark);
+}
+
+.quiz-reward-title {
+  margin: 6px 0 12px;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--wax-crimson);
+}
+
+.quiz-reward-body {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.62;
+  color: #322a3d;
+}
+
+.quiz-reward-sign {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 1.7rem;
+  color: var(--wax-crimson);
+}

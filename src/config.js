@@ -548,6 +548,54 @@ export const config = {
     ],
   },
 
+  // BONUS 4 — Our Story Quiz (4 sweet questions, gentle wrong replies, reward note)
+  storyQuiz: {
+    eyebrow: 'How Well Do You Remember?',
+    heading: 'Our Story Quiz',
+    subtext: 'Four tiny questions about how our story began — unlock a little reward note at the end.',
+    progressTemplate: 'Question {current} of {total}',
+    replayLabel: 'Play Quiz Again',
+    rewardBadge: 'Surprise Unlocked',
+    rewardTitle: 'You Remember Every Little Thing',
+    rewardBody:
+      'From a simple "Heyy" on 9 September and a lecture question to Kittu, Sinu, cafés, snow, crowns, and Christmas candles — thank you for turning a few months into my favourite chapter.',
+    rewardSignOff: 'Yours always, Sinu',
+    questions: [
+      {
+        id: 'q1',
+        prompt: 'What date did our very first chat start?',
+        options: ['14 August', '9 September', '1 October', '14 November'],
+        correctIndex: 1,
+        rightReply: 'Spot on! 9 September — the day everything quietly began ✨',
+        wrongReply: 'Almost! It was in early September — try guessing again softly 💗',
+      },
+      {
+        id: 'q2',
+        prompt: 'What was our very first conversation about?',
+        options: ['A movie recommendation', 'A question about a lecture', 'A favourite café', 'A retro playlist'],
+        correctIndex: 1,
+        rightReply: 'Yes! One innocent lecture question changed the whole year 📚',
+        wrongReply: 'So close — think back to college and notebooks!',
+      },
+      {
+        id: 'q3',
+        prompt: 'What sweet nickname do I call you?',
+        options: ['Bubu', 'Kittu', 'Mishu', 'Chintu'],
+        correctIndex: 1,
+        rightReply: 'Always my Kittu! 🤍',
+        wrongReply: 'Hehe nope — try the one that starts with K!',
+      },
+      {
+        id: 'q4',
+        prompt: 'And what nickname do you call me?',
+        options: ['Sinu', 'Aru', 'Ashu', 'Bunny'],
+        correctIndex: 0,
+        rightReply: '100%! Your Sinu, cheering loudest in the front row 👑',
+        wrongReply: 'Oops, try the one that rhymes with hearing my heart smile!',
+      },
+    ],
+  },
+
   // BONUS 3 — "Open when..." Envelopes (short warm drafts — easy to personalize)
   openWhen: {
     eyebrow: 'Little Letters for Any Day',
