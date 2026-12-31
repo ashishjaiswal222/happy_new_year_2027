@@ -582,158 +582,205 @@ export function createAudioEngine(musicConfig, cassetteTracks = []) {
     return initialized && started && !muted && !document.hidden;
   }
 
-  function triggerSingleFirecracker(offsetSec = 0) {
+  // Strictly monotonic scheduler guard per Tone.js synth so Tone can NEVER throw
+  // "The time must be greater than or equal to the last scheduled time"
+  const lastSynthTime = new Map();
+  function safeTime(key, desiredTime, minStep = 0.012) {
+    const now = Tone.now() + 0.005;
+    const prev = lastSynthTime.get(key) ?? 0;
+    const t = Math.max(now, desiredTime, prev + minStep);
+    lastSynthTime.set(key, t);
+    return t;
+  }
+
+  function safeSfx(fn) {
     if (!readyForSfx()) return;
-    const base = Tone.now() + offsetSec;
-    // 1) Rising firework whistle (safe scheduling for rapid taps)
     try {
-      whistleSynth?.frequency.setValueAtTime(520, base);
-      whistleSynth?.frequency.exponentialRampToValueAtTime(1950 + Math.random() * 550, base + 0.24);
-      whistleSynth?.triggerAttackRelease(520, '8n', base, 0.35);
+      fn();
     } catch {
-      // Ignore overlapping rapid-tap ramp errors
+      // Never allow any audio scheduling error to break UI interactions or navigation!
     }
-    // 2) Deep punchy boom
-    thudSynth?.triggerAttackRelease('E1', '4n', base + 0.25, 0.9);
-    noiseBurst?.triggerAttackRelease('4n', base + 0.24, 0.88);
-    // 3) Realistic Diwali / NYE sparkling crackle barrage!
-    for (let i = 0; i < 10; i++) {
-      const popAt = base + 0.3 + Math.random() * 0.65;
-      cracklePop?.triggerAttackRelease('32n', popAt, 0.4 + Math.random() * 0.55);
-    }
-    const sparkles = ['A5', 'C6', 'E6', 'G6', 'B6'];
-    chimeSynth?.triggerAttackRelease(
-      sparkles[Math.floor(Math.random() * sparkles.length)],
-      '16n',
-      base + 0.32,
-      0.24
-    );
+  }
+
+  function triggerSingleFirecracker(offsetSec = 0) {
+    safeSfx(() => {
+      const base = Tone.now() + offsetSec + 0.01;
+      // 1) Rising firework whistle (strictly monotonic)
+      const wt = safeTime('whistle', base, 0.28);
+      if (whistleSynth) {
+        whistleSynth.frequency.setValueAtTime(520, wt);
+        whistleSynth.frequency.exponentialRampToValueAtTime(1950 + Math.random() * 550, wt + 0.22);
+        whistleSynth.triggerAttackRelease(520, '8n', wt, 0.32);
+      }
+      // 2) Deep punchy boom
+      const tt = safeTime('thud', base + 0.24, 0.14);
+      thudSynth?.triggerAttackRelease('E1', '4n', tt, 0.85);
+      const nt = safeTime('noise', base + 0.24, 0.16);
+      noiseBurst?.triggerAttackRelease('4n', nt, 0.85);
+
+      // 3) Realistic Diwali / NYE sparkling crackle pops — STRICTLY SORTED ascending!
+      const offsets = Array.from({ length: 8 }, () => 0.3 + Math.random() * 0.62).sort((a, b) => a - b);
+      for (const off of offsets) {
+        const pt = safeTime('crackle', base + off, 0.045);
+        cracklePop?.triggerAttackRelease('32n', pt, 0.38 + Math.random() * 0.5);
+      }
+
+      const sparkles = ['A5', 'C6', 'E6', 'G6', 'B6'];
+      const ct = safeTime('chime', base + 0.32, 0.06);
+      chimeSynth?.triggerAttackRelease(
+        sparkles[Math.floor(Math.random() * sparkles.length)],
+        '16n',
+        ct,
+        0.22
+      );
+    });
   }
 
   const sfx = {
     cassetteClick() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      cracklePop?.triggerAttackRelease('32n', now, 0.65);
-      popSynth?.triggerAttackRelease('G2', '32n', now + 0.015, 0.45);
+      safeSfx(() => {
+        const pt = safeTime('crackle', Tone.now(), 0.04);
+        cracklePop?.triggerAttackRelease('32n', pt, 0.6);
+        const mt = safeTime('pop', Tone.now() + 0.015, 0.04);
+        popSynth?.triggerAttackRelease('G2', '32n', mt, 0.42);
+      });
     },
     waxSealBreak() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      cracklePop?.triggerAttackRelease('32n', now, 0.9);
-      thudSynth?.triggerAttackRelease('G1', '8n', now + 0.02, 0.72);
-      noiseBurst?.triggerAttackRelease('16n', now + 0.04, 0.52);
+      safeSfx(() => {
+        const pt = safeTime('crackle', Tone.now(), 0.04);
+        cracklePop?.triggerAttackRelease('32n', pt, 0.85);
+        const tt = safeTime('thud', Tone.now() + 0.02, 0.1);
+        thudSynth?.triggerAttackRelease('G1', '8n', tt, 0.7);
+        const nt = safeTime('noise', Tone.now() + 0.04, 0.12);
+        noiseBurst?.triggerAttackRelease('16n', nt, 0.5);
+      });
     },
     envelopeOpen() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      ['F4', 'A4', 'C5', 'E5', 'F5', 'A5', 'C6'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '2n', now + 0.08 + i * 0.075, 0.36);
+      safeSfx(() => {
+        const now = Tone.now();
+        ['F4', 'A4', 'C5', 'E5', 'F5', 'A5', 'C6'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '2n', safeTime('chime', now + 0.08 + i * 0.075, 0.04), 0.34);
+        });
+        bellSynth?.triggerAttackRelease('C6', '8n', safeTime('bell', now + 0.56, 0.08), 0.24);
       });
-      bellSynth?.triggerAttackRelease('C6', '8n', now + 0.56, 0.25);
     },
     countdownTick(isFinalFive = false) {
-      if (!readyForSfx()) return;
-      if (isFinalFive) {
+      if (!isFinalFive) return;
+      safeSfx(() => {
         const now = Tone.now();
-        thudSynth?.triggerAttackRelease('C2', '16n', now, 0.45);
-        popSynth?.triggerAttackRelease('G5', '32n', now, 0.45);
-      }
+        thudSynth?.triggerAttackRelease('C2', '16n', safeTime('thud', now, 0.08), 0.42);
+        popSynth?.triggerAttackRelease('G5', '32n', safeTime('pop', now, 0.04), 0.42);
+      });
     },
     midnightFanfare() {
-      if (!readyForSfx()) return;
-      // Grand triple-firecracker celebration + sparkling chord cascade!
-      triggerSingleFirecracker(0);
-      triggerSingleFirecracker(0.45);
-      triggerSingleFirecracker(0.95);
-      const now = Tone.now();
-      ['C4', 'E4', 'G4', 'B4', 'C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '2n', now + 0.1 + i * 0.065, 0.42);
+      safeSfx(() => {
+        triggerSingleFirecracker(0);
+        triggerSingleFirecracker(0.5);
+        const now = Tone.now();
+        ['C4', 'E4', 'G4', 'B4', 'C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '2n', safeTime('chime', now + 0.1 + i * 0.065, 0.04), 0.38);
+        });
+        bellSynth?.triggerAttackRelease('G6', '4n', safeTime('bell', now + 0.42, 0.08), 0.26);
       });
-      bellSynth?.triggerAttackRelease('G6', '4n', now + 0.42, 0.28);
     },
     firework() {
       triggerSingleFirecracker(0);
     },
     bubblePop() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      const pitch = ['G4', 'A4', 'C5', 'D5', 'E5'][Math.floor(Math.random() * 5)];
-      popSynth?.triggerAttackRelease(pitch, '32n', now, 0.6);
-      chimeSynth?.triggerAttackRelease('A6', '32n', now + 0.025, 0.22);
+      safeSfx(() => {
+        const now = Tone.now();
+        const pitch = ['G4', 'A4', 'C5', 'D5', 'E5'][Math.floor(Math.random() * 5)];
+        popSynth?.triggerAttackRelease(pitch, '32n', safeTime('pop', now, 0.04), 0.56);
+        chimeSynth?.triggerAttackRelease('A6', '32n', safeTime('chime', now + 0.025, 0.04), 0.2);
+      });
     },
     wishDrop() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      cracklePop?.triggerAttackRelease('32n', now, 0.35);
-      ['A4', 'C5', 'E5', 'A5'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '8n', now + 0.12 + i * 0.06, 0.32);
+      safeSfx(() => {
+        const now = Tone.now();
+        cracklePop?.triggerAttackRelease('32n', safeTime('crackle', now, 0.04), 0.32);
+        ['A4', 'C5', 'E5', 'A5'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '8n', safeTime('chime', now + 0.12 + i * 0.06, 0.04), 0.3);
+        });
+        bellSynth?.triggerAttackRelease('E6', '16n', safeTime('bell', now + 0.42, 0.08), 0.28);
       });
-      bellSynth?.triggerAttackRelease('E6', '16n', now + 0.42, 0.3);
     },
     softClick() {
-      if (!readyForSfx()) return;
-      popSynth?.triggerAttackRelease('E4', '32n', Tone.now(), 0.28);
+      safeSfx(() => {
+        popSynth?.triggerAttackRelease('E4', '32n', safeTime('pop', Tone.now(), 0.03), 0.26);
+      });
     },
     pdfReady() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      ['F4', 'A4', 'C5', 'F5', 'A5', 'C6'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '4n', now + i * 0.075, 0.36);
+      safeSfx(() => {
+        const now = Tone.now();
+        ['F4', 'A4', 'C5', 'F5', 'A5', 'C6'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '4n', safeTime('chime', now + i * 0.075, 0.04), 0.34);
+        });
+        bellSynth?.triggerAttackRelease('F6', '8n', safeTime('bell', now + 0.45, 0.08), 0.22);
       });
-      bellSynth?.triggerAttackRelease('F6', '8n', now + 0.45, 0.22);
     },
     replay() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      ['G5', 'E5', 'C5', 'A4', 'F4'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '8n', now + i * 0.065, 0.3);
+      safeSfx(() => {
+        const now = Tone.now();
+        ['G5', 'E5', 'C5', 'A4', 'F4'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '8n', safeTime('chime', now + i * 0.065, 0.04), 0.28);
+        });
       });
     },
     trophyGleam() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      bellSynth?.triggerAttackRelease('D6', '8n', now, 0.26);
-      ['D5', 'F#5', 'A5', 'D6'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '4n', now + 0.05 + i * 0.055, 0.3);
+      safeSfx(() => {
+        const now = Tone.now();
+        bellSynth?.triggerAttackRelease('D6', '8n', safeTime('bell', now, 0.08), 0.24);
+        ['D5', 'F#5', 'A5', 'D6'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '4n', safeTime('chime', now + 0.05 + i * 0.055, 0.04), 0.28);
+        });
       });
     },
     crownDrop() {
-      if (!readyForSfx()) return;
-      triggerSingleFirecracker(0);
-      const now = Tone.now();
-      ['G4', 'B4', 'D5', 'G5', 'B5'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '2n', now + 0.06 + i * 0.065, 0.34);
+      safeSfx(() => {
+        triggerSingleFirecracker(0);
+        const now = Tone.now();
+        ['G4', 'B4', 'D5', 'G5', 'B5'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '2n', safeTime('chime', now + 0.06 + i * 0.065, 0.04), 0.32);
+        });
+        bellSynth?.triggerAttackRelease('G6', '4n', safeTime('bell', now + 0.34, 0.08), 0.24);
       });
-      bellSynth?.triggerAttackRelease('G6', '4n', now + 0.34, 0.26);
     },
     brushDot() {
-      if (!readyForSfx()) return;
-      const pitches = ['C5', 'D5', 'E5', 'G5', 'A5'];
-      chimeSynth?.triggerAttackRelease(pitches[Math.floor(Math.random() * pitches.length)], '32n', Tone.now(), 0.16);
+      safeSfx(() => {
+        const pitches = ['C5', 'D5', 'E5', 'G5', 'A5'];
+        chimeSynth?.triggerAttackRelease(
+          pitches[Math.floor(Math.random() * pitches.length)],
+          '32n',
+          safeTime('chime', Tone.now(), 0.03),
+          0.16
+        );
+      });
     },
     secretUnlock() {
-      if (!readyForSfx()) return;
-      triggerSingleFirecracker(0);
-      const now = Tone.now();
-      ['F4', 'A4', 'C5', 'E5', 'F5', 'A5', 'C6'].forEach((n, i) => {
-        chimeSynth?.triggerAttackRelease(n, '4n', now + i * 0.07, 0.34);
+      safeSfx(() => {
+        triggerSingleFirecracker(0);
+        const now = Tone.now();
+        ['F4', 'A4', 'C5', 'E5', 'F5', 'A5', 'C6'].forEach((n, i) => {
+          chimeSynth?.triggerAttackRelease(n, '4n', safeTime('chime', now + i * 0.07, 0.04), 0.32);
+        });
+        bellSynth?.triggerAttackRelease('C6', '8n', safeTime('bell', now + 0.5, 0.08), 0.26);
       });
-      bellSynth?.triggerAttackRelease('C6', '8n', now + 0.5, 0.28);
     },
     shuffleDeck() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      [0, 0.055, 0.11, 0.165, 0.22].forEach((offset) => {
-        cracklePop?.triggerAttackRelease('32n', now + offset, 0.48);
+      safeSfx(() => {
+        const now = Tone.now();
+        [0, 0.055, 0.11, 0.165, 0.22].forEach((offset) => {
+          cracklePop?.triggerAttackRelease('32n', safeTime('crackle', now + offset, 0.04), 0.45);
+        });
       });
     },
     cardFlip() {
-      if (!readyForSfx()) return;
-      const now = Tone.now();
-      cracklePop?.triggerAttackRelease('32n', now, 0.4);
-      chimeSynth?.triggerAttackRelease('E5', '16n', now + 0.04, 0.26);
-      chimeSynth?.triggerAttackRelease('B5', '8n', now + 0.09, 0.22);
+      safeSfx(() => {
+        const now = Tone.now();
+        cracklePop?.triggerAttackRelease('32n', safeTime('crackle', now, 0.04), 0.38);
+        chimeSynth?.triggerAttackRelease('E5', '16n', safeTime('chime', now + 0.04, 0.04), 0.24);
+        chimeSynth?.triggerAttackRelease('B5', '8n', safeTime('chime', now + 0.09, 0.04), 0.2);
+      });
     },
   };
 

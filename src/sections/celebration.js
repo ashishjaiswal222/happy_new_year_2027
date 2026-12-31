@@ -95,7 +95,11 @@ export function createCelebrationSection() {
     initFireworks();
     if (!fireworks) return;
     fireworks.launch(count);
-    audio?.sfx.firework();
+    try {
+      audio?.sfx.firework();
+    } catch {
+      // Never let audio interrupt UI flow
+    }
   }
 
   function mount(container, ctx) {

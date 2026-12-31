@@ -449,7 +449,11 @@ async function bootstrap() {
     const loadPromise = ensureLazySectionsLoaded();
 
     if (config.sections.celebration !== false) {
-      celebration.activate({ config, audio });
+      try {
+        celebration.activate({ config, audio });
+      } catch (err) {
+        console.error('Celebration activate error:', err);
+      }
     }
     if (config.sections.wishJar !== false) wishJar.show();
     if (config.sections.wishBook !== false) wishBook.show();
