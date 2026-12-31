@@ -243,3 +243,117 @@
   text-transform: uppercase;
   color: #367e7b;
 }
+
+/* Phase 2 PDF Additions: Custom Rangoli Cover & Engraved 2027 Trophy Card */
+.pdf-cover-rangoli-wrap {
+  width: 224px;
+  height: 224px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #e6c889;
+  box-shadow: 0 0 28px rgba(142, 211, 208, 0.35);
+  background: #0e1427;
+}
+
+.pdf-cover-rangoli-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pdf-cover-rangoli-caption {
+  margin: 0 0 10px;
+  font-family: 'Caveat', 'Noto Sans Devanagari', cursive;
+  font-size: 20px;
+  color: #8ED3D0;
+}
+
+.pdf-trophy-card {
+  margin-bottom: 18px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffdf5 0%, #f8ecd2 100%);
+  border: 2px solid #c9a25c;
+  box-shadow: 0 6px 18px rgba(145, 108, 42, 0.14);
+  break-inside: avoid;
+}
+
+.pdf-trophy-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8c6422;
+}
+
+.pdf-trophy-text {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #231f2e;
+  word-break: break-word;
+}
+
+/* Phase 3 PDF Additions: Drawn Oracle Cards Spread */
+.pdf-oracle-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.pdf-oracle-card {
+  padding: 15px 18px;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #fffdf9 0%, #f7eff4 100%);
+  border: 1.5px solid #c9a25c;
+  border-left: 5px solid #8ED3D0;
+  break-inside: avoid;
+}
+
+.pdf-oracle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pdf-oracle-cat {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #367e7b;
+}
+
+.pdf-oracle-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #8c6422;
+}
+
+.pdf-oracle-title {
+  margin: 2px 0 6px;
+  font-family: 'Cormorant Garamond', 'Noto Sans Devanagari', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #9c2c44;
+}
+
+.pdf-oracle-msg {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #2f2838;
+}
+
+.pdf-oracle-note {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-style: italic;
+  color: #776d82;
+}

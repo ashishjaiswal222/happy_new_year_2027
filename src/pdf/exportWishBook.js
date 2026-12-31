@@ -76,7 +76,13 @@ function groupWishesByCategory(wishes, config) {
   return ordered;
 }
 
-export async function generateWishBookPdf({ wishes, config }) {
+export async function generateWishBookPdf({
+  wishes = [],
+  trophyWish = '',
+  rangoliImage = '',
+  oracleCards = [],
+  config,
+}) {
   const host = document.getElementById('pdf-offscreen-root');
   if (!host) throw new Error('Missing PDF off-screen container');
 
@@ -89,12 +95,27 @@ export async function generateWishBookPdf({ wishes, config }) {
   const pages = [];
   const pdfCopy = config.wishBook.pdf;
 
+  const coverVisual = rangoliImage
+    ? `
+      <div class="pdf-cover-rangoli-wrap">
+        <img class="pdf-cover-rangoli-img" src="${escapeHtml(rangoliImage)}" alt="${escapeHtml(pdfCopy.coverRangoliCaption || '')}" />
+      </div>
+      <p class="pdf-cover-rangoli-caption">${escapeHtml(pdfCopy.coverRangoliCaption || '')}</p>
+    `
+    : createRangoliSvg({ size: 220, primary: config.theme.aquaSplash, secondary: config.theme.champagneGold, accent: config.theme.blushPink, opacity: 0.78 });
+
   // 1) COVER PAGE
   const cover = makePageShell('pdf-page--cover');
+  const summaryBits = [];
+  if (wishes.length) summaryBits.push(`${wishes.length} ${wishes.length === 1 ? 'Wish' : 'Wishes'}`);
+  if (trophyWish.trim()) summaryBits.push('2027 Trophy');
+  if (oracleCards.length) summaryBits.push(`${oracleCards.length} Oracle ${oracleCards.length === 1 ? 'Card' : 'Cards'}`);
+  if (rangoliImage) summaryBits.push('Custom Rangoli');
+
   cover.insertAdjacentHTML(
     'beforeend',
     `
-      ${createRangoliSvg({ size: 220, primary: config.theme.aquaSplash, secondary: config.theme.champagneGold, accent: config.theme.blushPink, opacity: 0.78 })}
+      ${coverVisual}
       <p class="pdf-cover-kicker">${escapeHtml(pdfCopy.coverKicker)}</p>
       <h1 class="pdf-cover-title">${escapeHtml(pdfCopy.coverTitle)}</h1>
       ${createRangoliDividerSvg({ primary: config.theme.aquaSplash, secondary: config.theme.champagneGold, accent: config.theme.blushPink, width: 260 })}
@@ -103,17 +124,16 @@ export async function generateWishBookPdf({ wishes, config }) {
         <div>${escapeHtml(pdfCopy.coverMetaPrefix)} <strong>${escapeHtml(config.to)}</strong></div>
         <div>${escapeHtml(pdfCopy.coverFromPrefix)} <strong>${escapeHtml(config.from)}</strong></div>
       </div>
-      <p class="pdf-cover-count">${wishes.length} ${wishes.length === 1 ? 'Wish Folded' : 'Wishes Folded'} · ${escapeHtml(config.year)}</p>
+      <p class="pdf-cover-count">${escapeHtml(summaryBits.join(' · ') || `${config.year} Keepsake`)}</p>
     `
   );
   host.appendChild(cover);
   pages.push(cover);
 
-  // 2) CATEGORY-GROUPED WISH PAGES (measured in DOM so NO card ever splits)
-  const MAX_BODY_HEIGHT = 910; // usable height inside 1123px A4 minus header/footer/padding
+  // 2) CONTENT PAGES (measured in real DOM so ZERO cards ever split or clip)
+  const MAX_BODY_HEIGHT = 900;
   const groups = groupWishesByCategory(wishes, config);
 
-  let currentPage = null;
   let bodyArea = null;
 
   function startNewContentPage() {
@@ -126,11 +146,54 @@ export async function generateWishBookPdf({ wishes, config }) {
     appendFooter(p, config, pages.length + 1);
     host.appendChild(p);
     pages.push(p);
-    currentPage = p;
     bodyArea = body;
   }
 
   startNewContentPage();
+
+  // Phase 2: Engraved 2027 Trophy wish card
+  if (trophyWish && String(trophyWish).trim()) {
+    const tCard = document.createElement('article');
+    tCard.className = 'pdf-trophy-card';
+    tCard.innerHTML = `
+      <p class="pdf-trophy-kicker">🏆 ${escapeHtml(pdfCopy.trophySectionHeading || 'My 2027 Trophy Engraving')}</p>
+      <p class="pdf-trophy-text">${escapeHtml(trophyWish)}</p>
+    `;
+    bodyArea.appendChild(tCard);
+  }
+
+  // Phase 3: Drawn 2027 Oracle Cards spread
+  if (Array.isArray(oracleCards) && oracleCards.length > 0) {
+    const banner = document.createElement('div');
+    banner.className = 'pdf-category-banner';
+    banner.style.borderLeft = `6px solid ${config.theme.blushPink}`;
+    banner.innerHTML = `<span>✦</span><span>${escapeHtml(pdfCopy.oracleSectionHeading || 'My 2027 Oracle Cards')}</span>`;
+    const note = document.createElement('p');
+    note.className = 'pdf-oracle-note';
+    note.textContent = pdfCopy.oracleDisclaimer || 'Just for fun, written with love';
+    bodyArea.appendChild(banner);
+    bodyArea.appendChild(note);
+
+    for (const oc of oracleCards) {
+      const oCard = document.createElement('article');
+      oCard.className = 'pdf-oracle-card';
+      oCard.style.borderLeftColor = oc.accent || config.theme.aquaSplash;
+      oCard.innerHTML = `
+        <div class="pdf-oracle-head">
+          <span class="pdf-oracle-cat">${escapeHtml(oc.icon || '✦')} ${escapeHtml(oc.category || '')}</span>
+          <span class="pdf-oracle-badge">${escapeHtml(oc.badge || '')}</span>
+        </div>
+        <h3 class="pdf-oracle-title">${escapeHtml(oc.title || '')}</h3>
+        <p class="pdf-oracle-msg">${escapeHtml(oc.message || '')}</p>
+      `;
+      bodyArea.appendChild(oCard);
+      if (bodyArea.offsetHeight > MAX_BODY_HEIGHT && bodyArea.children.length > 3) {
+        oCard.remove();
+        startNewContentPage();
+        bodyArea.appendChild(oCard);
+      }
+    }
+  }
 
   for (const group of groups) {
     const banner = document.createElement('div');
@@ -201,12 +264,26 @@ export async function generateWishBookPdf({ wishes, config }) {
   });
 
   for (let i = 0; i < pages.length; i++) {
-    const dataUrl = await toPng(pages[i], {
-      cacheBust: true,
-      pixelRatio: 2,
-      width: 794,
-      height: 1123,
-    });
+    let dataUrl;
+    try {
+      dataUrl = await toPng(pages[i], {
+        cacheBust: false,
+        pixelRatio: 2,
+        width: 794,
+        height: 1123,
+        backgroundColor: i === 0 ? '#0b1020' : '#fbf6ed',
+      });
+    } catch {
+      // Safe fallback pass at pixelRatio 1.5 if high-DPI canvas hits mobile memory limits
+      dataUrl = await toPng(pages[i], {
+        cacheBust: false,
+        pixelRatio: 1.5,
+        width: 794,
+        height: 1123,
+        skipFonts: true,
+        backgroundColor: i === 0 ? '#0b1020' : '#fbf6ed',
+      });
+    }
     if (i > 0) doc.addPage();
     doc.addImage(dataUrl, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
   }
@@ -214,6 +291,9 @@ export async function generateWishBookPdf({ wishes, config }) {
   host.innerHTML = '';
 
   const blob = doc.output('blob');
+  if (!blob || blob.size < 100) {
+    throw new Error('Generated PDF was empty');
+  }
   return new File([blob], config.wishBook.fileName, { type: 'application/pdf' });
 }
 

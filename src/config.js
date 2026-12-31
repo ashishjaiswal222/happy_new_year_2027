@@ -2,6 +2,8 @@
  * SINGLE SOURCE OF TRUTH — edit only this file (and swap photos in public/photos/)
  * to customize this gift website for anyone.
  */
+import { applyPersonal } from './personal.js';
+
 export const config = {
   // People & occasion
   from: 'Ashish',
@@ -10,6 +12,14 @@ export const config = {
   targetDate: '2027-01-01T00:00:00+05:30',
   pageTitle: 'For Bhoomi · Happy New Year 2027',
   storageKey: 'ny2027_bhoomi_wishes_v1',
+  storageKeys: {
+    wishes: 'ny2027_bhoomi_wishes_v1',
+    trophyWish: 'ny2027_bhoomi_trophy_2027_v1',
+    bubblesFound: 'ny2027_bhoomi_bubbles_v1',
+    rangoliArt: 'ny2027_bhoomi_rangoli_art_v1',
+    rangoliPdfCover: 'ny2027_bhoomi_rangoli_pdf_v1',
+    oracleCards: 'ny2027_bhoomi_oracle_v1',
+  },
 
   // Theme palette (Pinterest scrapbook × luxury fashion show)
   theme: {
@@ -25,15 +35,32 @@ export const config = {
     waxCrimson: '#9c2c44',
   },
 
-  // On/off switches per section (Phase 2 & 3 modules can be added here later)
+  // On/off switches per section (Phases 1, 2 & 3)
   sections: {
     envelope: true,
     countdown: true,
     celebration: true,
-    memories: true,
+    rampWalk: true,
+    trophyShelf: true,
+    memoryBubbles: true,
+    rangoli: true,
+    cassette: true,
+    oracle: true,
+    memories: true, // Fallback polaroid grid used when WebGL/reduced-motion is active
     wishJar: true,
     wishBook: true,
     finalLetter: true,
+  },
+
+  // Loading screen & section menu copy
+  loader: {
+    title: 'Preparing your 2027 gift…',
+    subtitle: 'Tuning the retro tape & lighting the lanterns',
+  },
+  menu: {
+    openLabel: 'Menu',
+    closeLabel: 'Close',
+    heading: 'Jump to a chapter',
   },
 
   // Audio settings (zero copyrighted music; Tone.js generates an original retro loop)
@@ -52,27 +79,35 @@ export const config = {
     },
   },
 
-  // Navigation dot labels (desktop/tablet quick jump after envelope opens)
+  // Navigation labels (desktop dots + mobile/desktop section menu)
   nav: {
     celebration: 'Celebrate',
-    memories: 'Runway',
+    rampWalk: 'Ramp Walk',
+    trophyShelf: 'Trophies',
+    memoryBubbles: 'Bubbles',
+    rangoli: 'Rangoli',
+    cassette: 'Cassette',
+    oracle: 'Oracle',
     wishJar: 'Wish Jar',
     wishBook: 'Wish Book',
-    finalLetter: 'Letter',
+    finalLetter: 'Finale',
   },
 
   // Screen 1 — 3D Envelope
   envelope: {
     eyebrow: 'A little midnight gift',
+    heading: 'Something Special Awaits You',
     sealText: 'For Bhoomi',
     stampText: '2027',
-    postmark: 'NEW YEAR EDITION · DEC 31',
+    postmark: 'NEW YEAR · DEC 31',
     letterPreviewTitle: 'My dearest Bhoomi,',
     letterPreviewBody:
-      'Before the clock turns to 2027, I made a quiet little corner of the internet just for you.',
-    ctaTap: 'Tap the wax seal to open',
-    ctaOpening: 'Unsealing your gift…',
-    soundHint: 'Best with sound on ✨',
+      'Before the clock turns to 2027, I made a quiet little corner of the internet just for you — full of lights, memories, music, and wishes.',
+    letterSignOff: 'Take your time reading this, then step inside ✨',
+    ctaTap: 'Tap the wax seal to unseal',
+    ctaOpening: 'Breaking the seal…',
+    ctaContinue: 'Step into 2027 →',
+    soundHint: 'Turn up your volume for music & fireworks ✨',
   },
 
   // Screen 2 — Countdown
@@ -232,11 +267,14 @@ export const config = {
     subtext:
       'Turn every star you folded into a printable A4 scrapbook PDF — grouped by chapter, saved forever.',
     buttonLabel: 'Download Wish Book PDF',
+    shareButtonLabel: 'Share PDF',
     generatingLabel: 'Binding your scrapbook…',
     disabledMessage: 'Fold at least one wish into the jar above to unlock your PDF keepsake ✨',
     inAppBrowserNotice:
       'Looks like you are in an in-app browser. For smooth PDF download, tap the menu and choose "Open in Chrome or Safari".',
-    successToast: 'Your 2027 Wish Book is ready!',
+    successToast: 'PDF downloaded to your Downloads folder!',
+    shareSuccessToast: 'Ready to share your 2027 Wish Book!',
+    shareUnsupportedToast: 'Direct share is not available on this browser — PDF downloaded instead!',
     shareTitle: 'Wishes made by Bhoomi · 2027',
     shareText: 'My 2027 wish scrapbook made on New Year’s Eve.',
     errorToast: 'Could not generate PDF. Please try opening in Chrome or Safari.',
@@ -247,6 +285,11 @@ export const config = {
       coverSubtitle: 'Dreams folded under the midnight stars, ready to come true.',
       coverMetaPrefix: 'Collected for',
       coverFromPrefix: 'With love from',
+      coverRangoliCaption: 'Rangoli drawn by Bhoomi',
+      trophySectionHeading: 'My 2027 Trophy Engraving',
+      trophyBadgeLabel: '2027 Championship Goal',
+      oracleSectionHeading: 'My 2027 Oracle Cards',
+      oracleDisclaimer: 'Just for fun, written with love',
       pageLabel: 'Page',
       closingTitle: 'This Year Is Yours, Bhoomi',
       closingQuote:
@@ -254,6 +297,246 @@ export const config = {
       closingSignOff: 'Always cheering loudest for you,',
       closingNote: 'Printed locally with love — keep dreaming out loud.',
     },
+  },
+
+  // PHASE 2 — 3D Ramp Walk (replaces Phase 1 polaroid grid when WebGL + motion allowed)
+  rampWalk: {
+    eyebrow: 'Season 2026 → 2027',
+    heading: 'Walk the Runway',
+    subtext: 'Scroll gently down the aisle to step through every glowing frame.',
+    scrollHint: 'Scroll to walk forward ↓',
+    skipLabel: 'Skip runway →',
+    finaleKicker: 'Grand Finale',
+    finaleTitle: 'Showstopper of 2027',
+    finaleSub: 'Every spotlight, every stage, every dream is waiting for your walk.',
+    // Reuses memories.photos automatically so you only update photo files in one place!
+  },
+
+  // PHASE 2 — Trophy Shelf (edit these trophies and stories anytime)
+  trophyShelf: {
+    eyebrow: 'Hall of Grace & Wins',
+    heading: 'The Trophy Shelf',
+    subtext: 'Tap any trophy to watch it spin and read its story. The glowing 2027 trophy is waiting for your next big win.',
+    closeModalLabel: 'Close trophy story',
+    emptyTrophyTitle: '2027',
+    emptyTrophyLabel: 'Your Next Win',
+    emptyTrophyPrompt: 'What do you want to win in 2027?',
+    engravePlaceholder: 'e.g., National Fashion Walk Winner, Top Rank in Finals…',
+    engraveButton: 'Engrave on 2027 Trophy',
+    engraveUpdateButton: 'Update Engraving',
+    engraveToast: 'Your 2027 trophy has been engraved ✨',
+    engraveValidation: 'Write the win you want to engrave first ✨',
+    engravedPdfNote: 'Saved locally and added straight to your 2027 Wish Book PDF.',
+    trophies: [
+      {
+        id: 'trophy-fashion',
+        year: '2026',
+        title: 'College Fashion Show, 1st place',
+        subtitle: 'Runway Icon',
+        color: '#e6c889',
+        story:
+          'The moment you stepped into the spotlight and owned the entire hall with confidence and elegance.',
+      },
+      {
+        id: 'trophy-freshers',
+        year: '2026',
+        title: 'Freshers title',
+        subtitle: 'Crowd Favourite',
+        color: '#f3b8c8',
+        story:
+          'Grace, warmth, and an unforgettable smile — winning hearts effortlessly from day one.',
+      },
+      {
+        id: 'trophy-rangoli',
+        year: '2026',
+        title: 'Festival Rangoli Star',
+        subtitle: 'Creative Magic',
+        color: '#8ED3D0',
+        story:
+          'Turning colours and patience into something everyone stopped to admire and photograph.',
+      },
+      {
+        id: 'trophy-studies',
+        year: '2026',
+        title: 'Dedicated Scholar',
+        subtitle: 'Quiet Strength',
+        color: '#c4b8f0',
+        story:
+          'Late-night study sessions, big ambitions, and showing up even on the hardest days.',
+      },
+    ],
+  },
+
+  // PHASE 2 — Memory Bubbles (overridden by src/personal.js)
+  memoryBubbles: {
+    eyebrow: 'Pop to remember',
+    heading: 'Memory Bubbles',
+    subtext: 'Pop each floating bubble (or use Enter/Space) to unlock a little note. Find them all to reveal a secret message.',
+    progressTemplate: '{found} of {total} found',
+    showAllLabel: 'Show all notes',
+    hideAllLabel: 'Back to bubbles',
+    closeNoteLabel: 'Close note',
+    secretUnlockedBadge: 'Secret Note Unlocked',
+    secretLockedHint: 'Pop all bubbles to unlock the secret note ✨',
+    secretTitle: 'You Found Every Single One',
+    secretBody:
+      'Every little café laugh, festive evening, and quiet smile made my year brighter. Here is to making 2027 our favourite chapter yet.',
+    secretSignOff: 'Always yours, Ashish',
+    items: [],
+  },
+
+  // PHASE 2 — Interactive Rangoli Canvas
+  rangoli: {
+    eyebrow: '8-Fold Mirror Canvas',
+    heading: 'Draw Your 2027 Rangoli',
+    subtext: 'Watch the base mandala draw itself line by line — then tap petals to fill or free-draw in 8-fold symmetry.',
+    scrollNote: 'Scroll outside the frame on mobile — drawing locks scroll only inside the canvas.',
+    modes: {
+      fill: 'Tap to Fill',
+      draw: 'Free Draw (8× Mirror)',
+    },
+    buttons: {
+      undo: 'Undo',
+      clear: 'Clear',
+      saveImage: 'Save as image',
+      addToPdf: 'Add to my wish book',
+    },
+    addedToPdfBadge: 'Added to your 2027 Wish Book cover ✓',
+    savedToast: 'Rangoli saved to your device ✨',
+    addedToPdfToast: 'Your rangoli will shine on the PDF cover ✨',
+    clearedToast: 'Canvas reset with a fresh mandala',
+    palette: [
+      { name: 'Aqua Splash', hex: '#8ED3D0' },
+      { name: 'Blush Pink', hex: '#f3b8c8' },
+      { name: 'Champagne Gold', hex: '#e6c889' },
+      { name: 'Marigold', hex: '#f4a246' },
+      { name: 'Crimson Rose', hex: '#c84b6b' },
+      { name: 'Lotus Violet', hex: '#b39ddb' },
+      { name: 'Emerald Leaf', hex: '#58b38b' },
+      { name: 'Ivory Chalk', hex: '#f8f2e8' },
+    ],
+  },
+
+  // PHASE 3 — Retro Cassette Player (3 original Tone.js retro loops, zero copyrighted songs)
+  cassette: {
+    eyebrow: 'Side A · Original Mixtape',
+    heading: 'The Retro Cassette Deck',
+    subtext: 'Three original warm retro instrumentals composed right in your browser — never overlapping, always calm.',
+    deckTitle: 'BHOOMI · 2027 TAPE',
+    labels: {
+      play: 'Play',
+      pause: 'Pause',
+      next: 'Next Track',
+      mute: 'Mute',
+      unmute: 'Unmute',
+      volume: 'Volume',
+      nowPlaying: 'Now Spinning',
+      paused: 'Tape Paused',
+    },
+    tracks: [
+      {
+        id: 'midnight-cassette',
+        title: 'Midnight Cassette',
+        mood: 'Warm electric piano · vinyl crackle',
+        bpm: 78,
+        accent: '#e6c889',
+        // Optional MP3 path in public/audio/ to replace Tone.js loop for this track
+        mp3Url: '',
+      },
+      {
+        id: 'aqua-splash-lounge',
+        title: 'Aqua Splash Lounge',
+        mood: 'Breezy retro lounge · soft marimba glow',
+        bpm: 86,
+        accent: '#8ED3D0',
+        mp3Url: '',
+      },
+      {
+        id: 'golden-hour-waltz',
+        title: 'Golden Hour Slowdance',
+        mood: 'Dreamy music-box waltz · velvet chords',
+        bpm: 70,
+        accent: '#f3b8c8',
+        mp3Url: '',
+      },
+    ],
+  },
+
+  // PHASE 3 — 2027 Oracle Cards (encouraging notes only — no real/health/money predictions)
+  oracle: {
+    eyebrow: 'Draw 3 Keepsake Cards',
+    heading: '2027 Oracle Cards',
+    subtext: 'Shuffle the deck and flip up to three cards to tuck into your Wish Book PDF.',
+    disclaimer: 'Just for fun, written with love — not real predictions.',
+    drawLimit: 3,
+    progressTemplate: '{count} of {limit} drawn',
+    buttons: {
+      shuffle: 'Shuffle Deck',
+      reset: 'Draw Again',
+    },
+    addedToPdfNote: 'Your drawn cards are automatically tucked inside your 2027 Wish Book PDF.',
+    cards: [
+      {
+        id: 'oracle-career',
+        category: 'Career',
+        title: 'Aqua Splash',
+        badge: 'Pantone 2027 Colour',
+        icon: '🌊',
+        accent: '#8ED3D0',
+        message:
+          'Inspired by Aqua Splash, Pantone’s 2027 colour: bring calm confidence into every room, trust your creative voice, and let your ideas shine effortlessly.',
+      },
+      {
+        id: 'oracle-competitions',
+        category: 'Competitions',
+        title: 'Fire Goat Year',
+        badge: 'From 6 Feb 2027',
+        icon: '🔥',
+        accent: '#f4a246',
+        message:
+          'The Fire Goat year begins on 6 February 2027 — a symbol of creativity and harmony. Pair your bold imagination with steady grace when you step onto any stage.',
+      },
+      {
+        id: 'oracle-fashion',
+        category: 'Fashion',
+        title: 'New chapter, new crown',
+        badge: 'Showstopper Energy',
+        icon: '👑',
+        accent: '#e6c889',
+        message:
+          'New chapter, new crown. Sketch fearlessly, drape with joy, and remember that your signature style starts with the confidence you carry inside.',
+      },
+      {
+        id: 'oracle-studies',
+        category: 'Studies',
+        title: 'Steady Lantern',
+        badge: 'Focus & Curiosity',
+        icon: '📚',
+        accent: '#9adbd8',
+        message:
+          'One calm page at a time builds brighter mornings. Give your curiosity room to breathe and celebrate every small milestone along the way.',
+      },
+      {
+        id: 'oracle-love',
+        category: 'Love',
+        title: 'Warm Vinyl Heart',
+        badge: 'Joy & Togetherness',
+        icon: '💗',
+        accent: '#f3b8c8',
+        message:
+          'Keep space for slow songs, honest laughter, and the people who make ordinary evenings feel like favourite movies worth replaying.',
+      },
+      {
+        id: 'oracle-selfcare',
+        category: 'Self-care',
+        title: 'Soft Pause',
+        badge: 'Rest & Glow',
+        icon: '🌿',
+        accent: '#c4b8f0',
+        message:
+          'You never have to rush every bloom. Guard your quiet evenings, hydrate, stretch, smile at yourself in the mirror, and rest without guilt.',
+      },
+    ],
   },
 
   // Screen 7 — Final Letter
@@ -270,7 +553,12 @@ export const config = {
     ],
     closing: 'Happy New Year 2027, my love. This year is truly yours.',
     signature: 'Forever yours,\nAshish',
+    skipTypingLabel: 'Skip typing',
+    finaleBadge: 'Grand Finale · Rangoli, Lanterns & Sky Tribute',
     replayButton: 'Replay From the Envelope',
     footerNote: 'Made with love · 2027 Edition',
   },
 };
+
+// Apply personal story, memories, trophies, bubbles & letter from src/personal.js
+applyPersonal(config);
