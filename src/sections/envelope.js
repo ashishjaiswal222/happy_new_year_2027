@@ -50,6 +50,7 @@ export function createEnvelopeSection() {
     root = document.createElement('section');
     root.id = 'screen-envelope';
     root.className = 'screen screen--envelope';
+    root.hidden = true;
     root.setAttribute('aria-label', c.sealText);
 
     root.innerHTML = `

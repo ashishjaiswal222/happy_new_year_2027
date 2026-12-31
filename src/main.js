@@ -633,6 +633,8 @@ async function bootstrap() {
   const forceGate = shouldForceGatePreview();
 
   if (gateEnabled && ((Date.now() < unlockMs && !bypassGate) || forceGate)) {
+    envelope.hide();
+    countdown.hide();
     const gate = createPatienceGateSection();
     gate.mount(experience, {
       config,
