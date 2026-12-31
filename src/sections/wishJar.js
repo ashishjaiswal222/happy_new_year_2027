@@ -205,8 +205,8 @@ export function createWishJarSection() {
           </div>
 
           <form class="wish-form-card" id="wish-form-card" novalidate>
-            <label class="field-label">${escapeHtml(c.form.categoryLabel)}</label>
-            <div class="category-chips" role="group" aria-label="${escapeHtml(c.form.categoryLabel)}">
+            <span class="field-label" id="wish-cat-label">${escapeHtml(c.form.categoryLabel)}</span>
+            <div class="category-chips" role="group" aria-labelledby="wish-cat-label">
               ${c.categories
                 .map(
                   (cat) => `
@@ -232,8 +232,8 @@ export function createWishJarSection() {
               placeholder="${escapeHtml(c.form.wishPlaceholder)}"
             ></textarea>
 
-            <label class="field-label">${escapeHtml(c.form.emojiLabel)}</label>
-            <div class="emoji-picker" role="group" aria-label="${escapeHtml(c.form.emojiLabel)}">
+            <span class="field-label" id="wish-emoji-label">${escapeHtml(c.form.emojiLabel)}</span>
+            <div class="emoji-picker" role="group" aria-labelledby="wish-emoji-label">
               ${c.quickEmojis
                 .map(
                   (em) => `

@@ -224,13 +224,14 @@ async function bootstrap() {
   let cassetteMod = null;
   let oracleMod = null;
   let extraLoaded = false;
+  let lazyLoadPromise = null;
   let usingFallbackMemories = false;
   let dotObserver = null;
 
   const use3DRampWalk = config.sections.rampWalk !== false && hasSharedWebGL() && !prefersReducedMotion();
 
-  async function ensureLazySectionsLoaded() {
-    if (extraLoaded) return;
+  function ensureLazySectionsLoaded() {
+    if (lazyLoadPromise) return lazyLoadPromise;
     extraLoaded = true;
 
     const tasks = [];
@@ -363,13 +364,15 @@ async function bootstrap() {
       );
     }
 
-    // Use allSettled so one slow/failed chunk can NEVER freeze scrolling or hide other sections!
-    const results = await Promise.allSettled(tasks);
-    results.forEach((r) => {
-      if (r.status === 'rejected') {
-        console.error('Lazy section load error:', r.reason);
-      }
+    // Cache promise so callers always await in-flight module downloads (zero midnight race!)
+    lazyLoadPromise = Promise.allSettled(tasks).then((results) => {
+      results.forEach((r) => {
+        if (r.status === 'rejected') {
+          console.error('Lazy section load error:', r.reason);
+        }
+      });
     });
+    return lazyLoadPromise;
   }
 
   function setupNavigation() {

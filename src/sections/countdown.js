@@ -127,6 +127,13 @@ export function createCountdownSection() {
 
     tick();
     timerId = window.setInterval(tick, 200);
+
+    // Re-check immediately when returning to the tab so midnight triggers with zero delay!
+    const onVis = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    root._cleanupVis = () => document.removeEventListener('visibilitychange', onVis);
   }
 
   function stop() {
@@ -134,6 +141,7 @@ export function createCountdownSection() {
       clearInterval(timerId);
       timerId = 0;
     }
+    root?._cleanupVis?.();
   }
 
   function hide() {

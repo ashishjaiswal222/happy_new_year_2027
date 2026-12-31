@@ -8,6 +8,7 @@ export function createCelebrationSection() {
   let root = null;
   let fireworks = null;
   let bubbleInterval = 0;
+  let bubbleTimeouts = [];
   let active = false;
   let bubblesLayer = null;
   let fireworksLayer = null;
@@ -167,7 +168,8 @@ export function createCelebrationSection() {
 
       // Gentle poppable bubbles
       for (let i = 0; i < (isMobileViewport() ? 3 : 5); i++) {
-        setTimeout(() => createBubble(ctx.config.celebration.bubbleMessages, ctx.audio), i * 650);
+        const tid = setTimeout(() => createBubble(ctx.config.celebration.bubbleMessages, ctx.audio), i * 650);
+        bubbleTimeouts.push(tid);
       }
       if (!bubbleInterval) {
         bubbleInterval = window.setInterval(() => {
@@ -179,6 +181,8 @@ export function createCelebrationSection() {
 
   function deactivate() {
     active = false;
+    bubbleTimeouts.forEach((tid) => clearTimeout(tid));
+    bubbleTimeouts = [];
     if (bubbleInterval) {
       clearInterval(bubbleInterval);
       bubbleInterval = 0;
